@@ -40,7 +40,7 @@ public class Controller : MonoBehaviour
 
     protected Transform Trans_Cam;
 
-    private float verticalSpeed;
+    protected float verticalSpeed;
 
     // 所有状态统一使用带碰撞检测的移动方式，包括待机和技能位移。
     protected void MoveCharacter(Vector3 horizontalVelocity)
@@ -58,7 +58,9 @@ public class Controller : MonoBehaviour
             verticalSpeed += Physics.gravity.y * Time.deltaTime;
 
         horizontalVelocity.y = verticalSpeed;
-        characterController.Move(horizontalVelocity * Time.deltaTime);
+        CollisionFlags collisions = characterController.Move(horizontalVelocity * Time.deltaTime);
+        if ((collisions & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
+            verticalSpeed = 0f;
     }
 
     public virtual void Init()

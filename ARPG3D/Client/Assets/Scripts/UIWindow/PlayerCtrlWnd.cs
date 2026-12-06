@@ -215,12 +215,12 @@ public class PlayerCtrlWnd : WindowRoot
     }
     public void ClickNormalAtk()
     {
-        if (PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput)
+        if (PlayerInputController.Instance != null && PlayerInputController.Instance.CanAttack)
             BattleSys.Instance.ReqReleaseSkill(0);
     }
     public void ClickSkill1Atk()
     {
-        if (isCDSkill1 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput && CanRlsSkill())
+        if (isCDSkill1 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanAttack && CanRlsSkill())
         {
             BattleSys.Instance.ReqReleaseSkill(1);
             isCDSkill1 = true;
@@ -234,7 +234,7 @@ public class PlayerCtrlWnd : WindowRoot
     }
     public void ClickSkill2Atk()
     {
-        if (isCDSkill2 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput && CanRlsSkill())
+        if (isCDSkill2 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanAttack && CanRlsSkill())
         {
             BattleSys.Instance.ReqReleaseSkill(2);
             isCDSkill2 = true;
@@ -248,7 +248,7 @@ public class PlayerCtrlWnd : WindowRoot
     }
     public void ClickSkill3Atk()
     {
-        if (isCDSkill3 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput && CanRlsSkill())
+        if (isCDSkill3 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanAttack && CanRlsSkill())
         {
             BattleSys.Instance.ReqReleaseSkill(3);
             isCDSkill3 = true;

@@ -11,10 +11,11 @@ public sealed class PlayerInputController : MonoBehaviour
     public float ZoomInput { get; private set; }
     public bool CanUseCombatInput => IsGameplayAvailable && !cursorAction.IsPressed();
     public bool CanLook => CanUseCombatInput;
+    public bool CanAttack => CanUseCombatInput && player != null && !player.IsJumping;
 
     private InputActionAsset actions;
     private InputAction moveAction, lookAction, zoomAction, attackAction;
-    private InputAction cursorAction, pauseAction;
+    private InputAction cursorAction, pauseAction, jumpAction;
     private readonly InputAction[] skills = new InputAction[3];
     private WindowRoot[] windows;
     private PlayerController player;
@@ -56,6 +57,7 @@ public sealed class PlayerInputController : MonoBehaviour
         attackAction = gameplay.FindAction("Attack", true);
         cursorAction = gameplay.FindAction("Cursor", true);
         pauseAction = gameplay.FindAction("Pause", true);
+        jumpAction = gameplay.FindAction("Jump", true);
         for (int i = 0; i < skills.Length; i++)
             skills[i] = gameplay.FindAction("Skill" + (i + 1), true);
         cameraController = gameObject.AddComponent<ThirdPersonCameraController>();
@@ -124,8 +126,20 @@ public sealed class PlayerInputController : MonoBehaviour
                 MainCitySys.Instance.SetMoveDir(MoveInput);
         }
 
+        if (combatEnabled && combatWasEnabled && jumpAction.WasPressedThisFrame())
+        {
+            if (inBattle)
+            {
+                EntityPlayer entity = BattleSys.Instance.battleMgr.entitySelfPlayer;
+                if (entity != null && entity.canControl
+                    && (entity.currentAniState == AniState.Idle || entity.currentAniState == AniState.Move))
+                    player.TryJump();
+            }
+            else MainCitySys.Instance.TryJump();
+        }
+
         // 用于关闭窗口或松开 Alt 键时产生的点击，不应触发游戏操作。
-        if (inBattle && combatEnabled && combatWasEnabled)
+        if (inBattle && combatEnabled && combatWasEnabled && !player.IsJumping)
         {
             PlayerCtrlWnd hud = BattleSys.Instance.playerCtrlWnd;
             if (attackAction.WasPressedThisFrame()) hud.ClickNormalAtk();

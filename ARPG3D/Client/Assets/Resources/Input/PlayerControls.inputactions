@@ -6,6 +6,17 @@
       "id": "8d310c34-2c39-4d2d-b5cc-a84e549ecfd5",
       "bindings": [
         {
+          "action": "Jump",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "e2c96173-f845-4ab7-9689-e49cb867ab80",
+          "path": "<Keyboard>/space",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
           "action": "Look",
           "isComposite": false,
           "processors": "",
@@ -149,6 +160,15 @@
         }
       ],
       "actions": [
+        {
+          "name": "Jump",
+          "id": "9b121a07-540c-47ce-aa04-e82ab8f47215",
+          "expectedControlType": "Button",
+          "interactions": "",
+          "initialStateCheck": false,
+          "processors": "",
+          "type": "Button"
+        },
         {
           "name": "Move",
           "id": "be353080-22ba-4659-bd48-ad03af1d12aa",

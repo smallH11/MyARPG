@@ -69,6 +69,14 @@ Server/
 
 当前 PathDefine 使用 `GirlCity.prefab` 和 `GirlBattle.prefab`，两者绑定 PlayerController；实际主城为 `SceneMainCity 1`，当前副本为 `Assets/StylizedNatureBundle/Demo/Scenes/DemoScene_01.unity`（map.xml 的 10001）。上表保留构建列表中的原有场景；不要据旧场景名定位本次玩家改造。`MonsterSoldier_1.prefab` 和 `MonsterBoss_1.prefab` 绑定 MonsterController。
 
+2026-12-06 已通过 Unity MCP 在 `Test` 场景的 GirlBattle 上验证跳跃动画：`CombatGirls_GreatSword/Animations/Normal/Warrior@Jump.FBX` 使用自身骨架生成 Humanoid Avatar，不能复制女孩模型的 Avatar（骨架参考姿态不同）。跳跃的根旋转和位移烘焙到姿态，适配当前 `applyRootMotion=false`。`GreatSword_Controller` 的 `Jump` Trigger 进入 Jump，约 1.67 秒播放完成后返回 Idle；可调用 `animator.SetTrigger("Jump")`。已在 Play 模式验证进入、腾空、落地和返回待机，并检查截图及控制台；本次未添加跳跃按键或角色碰撞体的物理跳跃。
+
+同日将 Jump 状态绑定到派生的 `Animations/Normal/GS_Jump.anim`：以上述 FBX 的起跳、落地和腿部动作为基础，使用 GS_Idle 的握剑姿态，在 GirlBattle 骨架上以 60fps 烘焙 `root/add_weapon_r` 的跟手位置和旋转；原 FBX 保留为源动画。首尾姿态平滑回归 GS_Idle，进入混合 0.18 秒，落地后在归一化时间 0.88 开始以 0.22 秒混合返回 Idle。Play 模式覆盖四个待机相位的触发及返回，大剑全程跟手，实测整个过渡的最大握点偏差约 3.7mm、旋转偏差约 0.21 度；控制台无错误或警告。
+
+随后修复 GS_Jump 左臂被待机常量曲线锁住的问题：恢复源跳跃的左肩、上臂、前臂、手腕和手指运动，收敛肩部幅度，首 0.25 秒及末 0.32 秒平滑衔接待机；右臂继续扛剑。重新烘焙武器跟手曲线以适配摆臂后的 Humanoid 姿态。Play 模式及逐帧截图验证屈肘前摆、落地回摆、四个待机相位进入及返回；左手相对胸部摆动约 0.57m，肘部夹角约 85–157 度，最终武器握点最大偏差约 3.6mm，控制台无错误或警告。
+
+同日已将空格跳跃接入实际主城和副本：GirlCity / GirlBattle 所用的大剑素材 CityController / AssassinController 均新增 Jump 与 Grounded 参数及跳跃状态；使用 GS_Jump_Gameplay.anim 消除动画抬升与物理起跳叠加。PlayerInputController 的 Gameplay/Jump 绑定 Space，PlayerController 负责起跳预备、垂直速度、重力和落地；主城空格停止自动寻路，跳跃中屏蔽普攻/技能，保留水平移动。已在实际 SceneMainCity 1、DemoScene_01 验证输入、离地及落地，操作和详细验证见 [PLAYER_CONTROLS.md](PLAYER_CONTROLS.md)。前述“未添加按键或物理跳跃”仅描述最初的动画修复阶段。
+
 自定义 Tag：MapRoot、CharShowCam、floor；代码另外使用 Unity 的 Player Tag 和 Camera.main。Layer：6 DynamicItem、8 Floor、9 Player、10 Monster；SkillMgr 会临时关闭 9/10 层之间的全局碰撞。
 
 ## 3. 启动、生命周期与数据流

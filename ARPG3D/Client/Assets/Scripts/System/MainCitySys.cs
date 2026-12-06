@@ -111,6 +111,19 @@ public class MainCitySys : SystemRoot
         hasReturnPoint = true;
     }
 
+    public bool TryJump()
+    {
+        if (playerController == null) return false;
+        bool wasNavigating = isNavGuide;
+        StopNavTask();
+        if (wasNavigating)
+        {
+            Physics.SyncTransforms();
+            characterController.Move(Vector3.down * 0.02f);
+        }
+        return playerController.TryJump();
+    }
+
     public void SetMoveDir(Vector2 dir)
     {
         if (playerController == null) return;

@@ -21,9 +21,47 @@ public class PlayerController : Controller
     private float currentBlend;
     private float targetBlend;
 
+    [SerializeField, Min(0.1f)] private float jumpHeight = 1f;
+    private const float JumpAnticipation = 0.25f;
+    private const float JumpDuration = 1.67f;
+    private float jumpElapsed;
+    private bool jumpPending;
+    private bool hasJumpAnimation;
+    private bool hasActionParameter;
+    private float lastGroundedTime = float.NegativeInfinity;
+    public bool IsJumping { get; private set; }
+
+    public bool TryJump()
+    {
+        if (!hasJumpAnimation || IsJumping || !isActiveAndEnabled
+            || characterController == null || !characterController.enabled
+            || (!characterController.isGrounded && Time.time - lastGroundedTime > 0.1f) || skillMove
+            || (hasActionParameter && animator.GetInteger("Action") != Constants.ActionDefault)
+            || animator.IsInTransition(0)) return false;
+
+        IsJumping = true;
+        jumpPending = true;
+        jumpElapsed = 0f;
+        animator.SetBool("Grounded", false);
+        animator.ResetTrigger("Jump");
+        animator.SetTrigger("Jump");
+        return true;
+    }
+
     public override void Init()
     {
         base.Init();
+
+        hasJumpAnimation = false;
+        hasActionParameter = false;
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.name == "Jump") hasJumpAnimation = true;
+            if (parameter.name == "Action") hasActionParameter = true;
+        }
+        IsJumping = false;
+        jumpPending = false;
+        verticalSpeed = 0f;
 
         InitCam();
 
@@ -77,6 +115,24 @@ public class PlayerController : Controller
 
     private void Update()
     {
+        if (IsJumping)
+        {
+            jumpElapsed += Time.deltaTime;
+            // 受击、死亡等业务状态可打断预备动作，但不能在空中清除重力。
+            if (hasActionParameter && animator.GetInteger("Action") != Constants.ActionDefault)
+            {
+                jumpPending = false;
+                IsJumping = false;
+                animator.ResetTrigger("Jump");
+            }
+            else if (jumpPending && jumpElapsed >= JumpAnticipation)
+            {
+                jumpPending = false;
+                if (characterController != null && characterController.enabled
+                    && isActiveAndEnabled)
+                    verticalSpeed = Mathf.Sqrt(2f * Mathf.Abs(Physics.gravity.y) * jumpHeight);
+            }
+        }
         if (currentBlend != targetBlend)
         {
             UpdateMixBlend();
@@ -99,6 +155,15 @@ public class PlayerController : Controller
             velocity += transform.forward * skillMoveSpeed;
         }
         MoveCharacter(velocity);
+        if (hasJumpAnimation)
+        {
+            bool grounded = characterController != null && characterController.enabled
+                && characterController.isGrounded && verticalSpeed <= 0f && !jumpPending;
+            animator.SetBool("Grounded", grounded);
+            if (grounded) lastGroundedTime = Time.time;
+            if (IsJumping && grounded && jumpElapsed >= JumpDuration)
+                IsJumping = false;
+        }
     }
     private void SetDir()
     {

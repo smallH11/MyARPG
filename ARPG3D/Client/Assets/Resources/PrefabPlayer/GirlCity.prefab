@@ -1839,6 +1839,8 @@ MonoBehaviour:
   FX_DaggerNormal3: {fileID: 0}
   FX_DaggerNormal4: {fileID: 0}
   FX_DaggerNormal5: {fileID: 0}
+  rotationSmoothTime: 0.12
+  jumpHeight: 1
 --- !u!81 &4239999253085818977
 AudioListener:
   m_ObjectHideFlags: 0
