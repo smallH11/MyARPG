@@ -50,7 +50,21 @@ public class ItemEntityHP : MonoBehaviour
         Img_GrayHpPrg.fillAmount = curHpValue;
     }
 
-    private void LateUpdate()
+    private void OnEnable()
+    {
+        if (hpCanvasGroup != null) hpCanvasGroup.alpha = 0;
+        Canvas.willRenderCanvases += RefreshPosition;
+    }
+
+    private void OnDisable()
+    {
+        Canvas.willRenderCanvases -= RefreshPosition;
+        if (hpCanvasGroup != null) hpCanvasGroup.alpha = 0;
+    }
+
+    // CinemachineBrain 也在 LateUpdate 更新相机。绘制 UI 前再投影，
+    // 避免副本首帧使用相机切换前的朝向，并覆盖本帧新创建的血条。
+    private void RefreshPosition()
     {
         if (hpCanvasGroup == null)
         {
@@ -58,7 +72,7 @@ public class ItemEntityHP : MonoBehaviour
         }
 
         Camera worldCamera = Camera.main;
-        if (Trans_HpRoot == null || worldCamera == null)
+        if (Trans_HpRoot == null || !Trans_HpRoot.gameObject.activeInHierarchy || worldCamera == null)
         {
             hpCanvasGroup.alpha = 0;
             return;

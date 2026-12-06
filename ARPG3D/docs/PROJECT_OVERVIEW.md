@@ -160,11 +160,11 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | PlayerCtrlWnd.cs | 普攻和三技能释放入口、CD、经验、自己/Boss 血条；左键普攻、数字 1/2/3 技能由统一输入层触发；图标仅显示键位与冷却；头像或 Esc 打开暂停 |
 | BattleEndWnd.cs | Pause/Win/Lose 显示，分时奖励动画和音效，退出/确认回主城 |
 | DynamicWnd.cs | 线程加锁的提示队列、提示动画、怪物 HP Item 字典、伤害/暴击/闪避 |
-| ItemEntityHP.cs | LateUpdate 世界坐标投影跟随；投影深度小于相机近裁剪面时用 CanvasGroup 隐藏，回到前方自动恢复；红色即时与灰色缓动血条，伤害/暴击/闪避动画 |
+| ItemEntityHP.cs | Canvas.willRenderCanvases 中世界坐标投影跟随，使用本帧相机最终姿态；目标未激活或投影深度小于相机近裁剪面时用 CanvasGroup 隐藏，回到前方自动恢复；红色即时与灰色缓动血条，伤害/暴击/闪避动画 |
 
 窗口多数引用已绑定在 GameRoot 场景中；Resources/PrefabUI 也保存对应预制体。不是每次打开窗口都动态加载。任务项和怪物血条则通过 ResSvc 动态实例化。
 
-2026-12-06 修复相机后方敌人的跟随血条仍显示：ItemEntityHP 检查 WorldToScreenPoint 的深度，隐藏时仍保留组件更新和血量缓动；目标或主相机缺失时隐藏。Unity MCP 已确认连接本工程并完成脚本编译，控制台无错误；在编辑器临时预览场景中实例化实际血条预制体，验证初始隐藏、前方显示、后方隐藏且组件保持启用、隐藏期间血量更新、近裁剪面以内隐藏、返回前方恢复、目标销毁后隐藏，全部通过。此项未进行完整副本 Play 模式验收。
+2026-12-06 修复相机后方敌人的跟随血条仍显示及副本首帧闪现：ItemEntityHP 检查 WorldToScreenPoint 的深度，隐藏时仍保留组件更新和血量缓动；目标未激活、已销毁或主相机缺失时隐藏。投影从 LateUpdate 移至 Canvas.willRenderCanvases，避免与 CinemachineBrain 的 LateUpdate 顺序竞争；OnEnable 订阅、OnDisable 退订并隐藏，重新启用后在绘制前恢复。Unity 编译通过，控制台无错误；实际 Play 模式通过内存玩家数据进入 DemoScene_01，从首个含血条的渲染帧起连续检查 90 帧，194 次采样中含相机后方 90 次、目标未激活 122 次，可见性错误为 0。另外实际预制体通过绘制前相机转向 180° 后隐藏、转回恢复、隐藏期间血量更新、目标未激活隐藏和禁用后重新启用的回归检查。测试退出 Play 后恢复 GameRoot 编辑场景；未验证真实账号联网流程。
 
 ### 4.4 战斗管理器
 
