@@ -7,23 +7,11 @@ using UnityEngine.UI;
 
 public class PlayerCtrlWnd : WindowRoot
 {
-    public Image Img_Touch;
-    public Image Img_DirBg;
-    public Image Img_DirPoint;
-
     public Text text_Level;
     public Text text_Name;
     public Text text_Exp;
 
     public Transform Trans_Exp;
-
-    private float pointDis;
-    private Vector2 startPos = Vector2.zero;
-    private Vector2 defaultPos = Vector2.zero;
-
-    public Vector2 currentDir;
-
-
 
     public Image Img_CDSkill1;
     public Text Text_CDSkill1;
@@ -60,15 +48,11 @@ public class PlayerCtrlWnd : WindowRoot
     {
         base.InitWnd();
 
-        pointDis = Screen.height * 1.0f / Constants.ScreenStandardHeight * Constants.ScreenOPDis;
-        defaultPos = Img_DirBg.transform.position;
-        SetActive(Img_DirPoint, false);
-
         HpSum = GameRoot.Instance.PlayerData.hp;
         SetText(Text_SelfHp, HpSum + "/" + HpSum);
         Img_SelfHp.fillAmount = 1;
 
-        RegisterTouchEvts();
+        InstallKeyHints();
 
         SetBossHPBarState(false);
 
@@ -76,23 +60,41 @@ public class PlayerCtrlWnd : WindowRoot
         CDTimeSkill2 = resSvc.GetSkillCfg(102).cdTime / 1000f;
         CDTimeSkill3 = resSvc.GetSkillCfg(103).cdTime / 1000f;
 
+        ResetCDTime();
         RefreshUI();
     }
 
-    protected override void ClearWnd()
+    private void InstallKeyHints()
     {
-        base.ClearWnd();
-
-        //窗口隐藏时会丢失 PointerUp，摇杆方向需手动复位，否则玩家会卡在 Move
-        currentDir = Vector2.zero;
-        if (Img_DirPoint != null)
+        foreach (Button button in GetComponentsInChildren<Button>(true))
         {
-            SetActive(Img_DirPoint, false);
-            Img_DirPoint.transform.localPosition = Vector2.zero;
-        }
-        if (Img_DirBg != null)
-        {
-            Img_DirBg.transform.position = defaultPos;
+            string hint;
+            switch (button.name)
+            {
+                case "Btn_Skill0": hint = "LMB"; break;
+                case "Btn_Skill1": hint = "1"; break;
+                case "Btn_Skill2": hint = "2"; break;
+                case "Btn_Skill3": hint = "3"; break;
+                default: continue;
+            }
+            // These buttons are now HUD indicators, not a second combat input path.
+            button.transition = Selectable.Transition.None;
+            button.interactable = false;
+            if (button.transform.Find("KeyHint") != null) continue;
+            GameObject label = new GameObject("KeyHint", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+            label.transform.SetParent(button.transform, false);
+            RectTransform rect = (RectTransform)label.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0);
+            rect.anchoredPosition = new Vector2(0, 12);
+            rect.sizeDelta = new Vector2(70, 26);
+            Text text = label.GetComponent<Text>();
+            text.font = Text_CDSkill1.font;
+            text.fontSize = 20;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            text.text = hint;
+            label.GetComponent<Outline>().effectColor = Color.black;
         }
     }
 
@@ -134,60 +136,8 @@ public class PlayerCtrlWnd : WindowRoot
 
     }
 
-    public void RegisterTouchEvts()
-    {
-        OnClickDown(Img_Touch.gameObject, (PointerEventData evt) =>
-        {
-            startPos = evt.position;
-            SetActive(Img_DirPoint, true);
-            Img_DirBg.transform.position = evt.position;
-        });
-
-        OnDrag(Img_Touch.gameObject, (PointerEventData evt) =>
-        {
-            Vector2 dir = evt.position - startPos;
-            float len = dir.magnitude;
-            if (len > pointDis)
-            {
-                Vector2 clampDir = Vector2.ClampMagnitude(dir, pointDis);
-                Img_DirPoint.transform.position = startPos + clampDir;
-            }
-            else
-            {
-                Img_DirPoint.transform.position = evt.position;
-            }
-            currentDir = dir.normalized;
-            BattleSys.Instance.SetMoveDir(currentDir);
-        });
-        OnClickUp(Img_Touch.gameObject, (PointerEventData evt) =>
-        {
-            Img_DirBg.transform.position = defaultPos;
-            SetActive(Img_DirPoint, false);
-            Img_DirPoint.transform.localPosition = Vector2.zero;
-            currentDir = Vector2.zero;
-            BattleSys.Instance.SetMoveDir(currentDir);
-        });
-    }
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            ClickNormalAtk();
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha1))
-        {
-            ClickSkill1Atk();
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha2))
-        {
-            ClickSkill2Atk();
-        }
-        if (Input.GetKeyDown(KeyCode.Alpha3))
-        {
-            ClickSkill3Atk();
-        }
-
-
         float delta = Time.deltaTime;
         if (isCDSkill1)
         {
@@ -265,14 +215,17 @@ public class PlayerCtrlWnd : WindowRoot
     }
     public void ClickNormalAtk()
     {
-        BattleSys.Instance.ReqReleaseSkill(0);
+        if (PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput)
+            BattleSys.Instance.ReqReleaseSkill(0);
     }
     public void ClickSkill1Atk()
     {
-        if (isCDSkill1 == false && CanRlsSkill())
+        if (isCDSkill1 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput && CanRlsSkill())
         {
             BattleSys.Instance.ReqReleaseSkill(1);
             isCDSkill1 = true;
+            overImgCDTimeSkill1 = 0;
+            overTextCDTimeSkill1 = 0;
             Img_CDSkill1.fillAmount = 1;
             SetActive(Img_CDSkill1, true);
             curCDTimeSkill1 = (int)CDTimeSkill1;
@@ -281,10 +234,12 @@ public class PlayerCtrlWnd : WindowRoot
     }
     public void ClickSkill2Atk()
     {
-        if (isCDSkill2 == false && CanRlsSkill())
+        if (isCDSkill2 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput && CanRlsSkill())
         {
             BattleSys.Instance.ReqReleaseSkill(2);
             isCDSkill2 = true;
+            overImgCDTimeSkill2 = 0;
+            overTextCDTimeSkill2 = 0;
             Img_CDSkill2.fillAmount = 1;
             SetActive(Img_CDSkill2, true);
             curCDTimeSkill2 = (int)CDTimeSkill2;
@@ -293,10 +248,12 @@ public class PlayerCtrlWnd : WindowRoot
     }
     public void ClickSkill3Atk()
     {
-        if (isCDSkill3 == false && CanRlsSkill())
+        if (isCDSkill3 == false && PlayerInputController.Instance != null && PlayerInputController.Instance.CanUseCombatInput && CanRlsSkill())
         {
             BattleSys.Instance.ReqReleaseSkill(3);
             isCDSkill3 = true;
+            overImgCDTimeSkill3 = 0;
+            overTextCDTimeSkill3 = 0;
             Img_CDSkill3.fillAmount = 1;
             SetActive(Img_CDSkill3, true);
             curCDTimeSkill3 = (int)CDTimeSkill3;
@@ -358,14 +315,20 @@ public class PlayerCtrlWnd : WindowRoot
     public void ResetCDTime()
     {
         isCDSkill1 = false;
+        overTextCDTimeSkill1 = 0;
+        curCDTimeSkill1 = 0;
         SetActive(Img_CDSkill1, false);
         overImgCDTimeSkill1 = 0;
 
         isCDSkill2 = false;
+        overTextCDTimeSkill2 = 0;
+        curCDTimeSkill2 = 0;
         SetActive(Img_CDSkill2, false);
         overImgCDTimeSkill2 = 0;
 
         isCDSkill3 = false;
+        overTextCDTimeSkill3 = 0;
+        curCDTimeSkill3 = 0;
         SetActive(Img_CDSkill3, false);
         overImgCDTimeSkill3 = 0;
     }

@@ -25,6 +25,8 @@ public class WindowRoot : MonoBehaviour
         {
             ClearWnd();
         }
+        if (PlayerInputController.Instance != null)
+            PlayerInputController.Instance.RefreshControlState();
     }
     public bool GetWndState()
     {

@@ -13,8 +13,6 @@ public class PlayerController : Controller
     public GameObject FX_DaggerNormal4;
     public GameObject FX_DaggerNormal5;
 
-    private Vector3 camOffset;
-
     private float currentBlend;
     private float targetBlend;
 
@@ -68,31 +66,12 @@ public class PlayerController : Controller
                 return false;
             }
             Trans_Cam = Camera.main.transform;
-            camOffset = transform.position - Trans_Cam.position;
         }
         return true;
     }
 
     private void Update()
     {
-        /*
-        float h = Input.GetAxis("Horizontal");
-        float v = Input.GetAxis("Vertical");
-        Vector2 _dir = new Vector2(h, v).normalized;
-        
-        if(_dir != Vector2.zero)
-        {
-            Dir = _dir;
-            SetBlend(Constants.BlendWalk);
-        }
-        else
-        {
-            Dir = Vector2.zero;
-            SetBlend(Constants.BlendIdle);
-        }
-        */
-      
-
         if (currentBlend != targetBlend)
         {
             UpdateMixBlend();
@@ -102,14 +81,11 @@ public class PlayerController : Controller
         {
             SetDir();
             SetMove();
-            SetCam();
         }
 
         if (skillMove)
         {
             SetSkillMove();
-            //相机跟随
-            SetCam();
         }
     }
     private void SetDir()
@@ -131,14 +107,6 @@ public class PlayerController : Controller
     {
         characterController.Move(transform.forward * Time.deltaTime * skillMoveSpeed);
     }
-    public  void SetCam()
-    {
-        if (Trans_Cam != null)
-        {
-            Trans_Cam.position = transform.position - camOffset;
-        }
-    }   
-
     public override void SetBlend(float blend)
     {
         targetBlend = blend;

@@ -38,9 +38,6 @@ public class BattleMgr : MonoBehaviour
             //map.transform.localPosition = Vector3.zero;
             //map.transform.localScale = Vector3.one;
 
-            Camera.main.transform.position = mapCfg.mainCamPos;
-            Camera.main.transform.localEulerAngles = mapCfg.mainCamRote;
-
             LoadPlayer(mapCfg);
             entitySelfPlayer.Idle();
 
@@ -116,11 +113,12 @@ public class BattleMgr : MonoBehaviour
         playerController.Init();
 
         entitySelfPlayer.SetCtrl(playerController);
+        PlayerInputController.Instance.Bind(playerController, true);
     }
 
     public void SetSelfPlayerMoveDir(Vector2 dir)
     {
-        if (entitySelfPlayer.canControl == false)
+        if (entitySelfPlayer == null || (isPauseGame && dir != Vector2.zero) || entitySelfPlayer.canControl == false)
         {
             return;
         }
@@ -288,6 +286,6 @@ public class BattleMgr : MonoBehaviour
 
     public bool CanRlsSkill()
     {
-        return entitySelfPlayer.canRlsSkill;
+        return entitySelfPlayer != null && !isPauseGame && entitySelfPlayer.canRlsSkill;
     }
 }

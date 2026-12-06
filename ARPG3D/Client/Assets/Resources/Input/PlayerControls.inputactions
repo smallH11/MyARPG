@@ -1,0 +1,254 @@
+{
+  "name": "PlayerControls",
+  "maps": [
+    {
+      "name": "Gameplay",
+      "id": "8d310c34-2c39-4d2d-b5cc-a84e549ecfd5",
+      "bindings": [
+        {
+          "action": "Look",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "77bf6573-9f94-44b5-abf3-b1156940fdb5",
+          "path": "<Mouse>/delta",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "action": "Zoom",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "ca641105-a641-49d5-a973-7f77c0a6504a",
+          "path": "<Mouse>/scroll/y",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "action": "Attack",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "3a285e04-5718-4d87-a900-7f4491da89db",
+          "path": "<Mouse>/leftButton",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "action": "Skill1",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "320bd7b6-dcda-40bf-97a6-2b414ba835f5",
+          "path": "<Keyboard>/1",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "action": "Skill2",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "1f9957ff-740b-490d-a83c-3409067a895d",
+          "path": "<Keyboard>/2",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "action": "Skill3",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "33d10a32-1790-404b-b277-284de98f6a6a",
+          "path": "<Keyboard>/3",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "action": "Cursor",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "5d3876eb-8be1-40c4-be0e-63beb2ec08ae",
+          "path": "<Keyboard>/leftAlt",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "action": "Pause",
+          "isComposite": false,
+          "processors": "",
+          "name": "",
+          "id": "afccfa1b-cd31-40ad-8449-2bbd2e88df8b",
+          "path": "<Keyboard>/escape",
+          "groups": "KeyboardMouse",
+          "interactions": "",
+          "isPartOfComposite": false
+        },
+        {
+          "isComposite": true,
+          "name": "WASD",
+          "id": "ad0409a8-d923-4283-bc1d-31b751e9575a",
+          "action": "Move",
+          "isPartOfComposite": false,
+          "path": "2DVector",
+          "groups": "KeyboardMouse"
+        },
+        {
+          "isComposite": false,
+          "name": "up",
+          "id": "a922cab3-2ee6-4a19-aced-91f77deff271",
+          "action": "Move",
+          "isPartOfComposite": true,
+          "path": "<Keyboard>/w",
+          "groups": "KeyboardMouse"
+        },
+        {
+          "isComposite": false,
+          "name": "down",
+          "id": "be8cc3e3-e1d5-46e0-ac2a-de444c3410e8",
+          "action": "Move",
+          "isPartOfComposite": true,
+          "path": "<Keyboard>/s",
+          "groups": "KeyboardMouse"
+        },
+        {
+          "isComposite": false,
+          "name": "left",
+          "id": "245dba92-e003-4bf2-90d0-c4ab7ea7357d",
+          "action": "Move",
+          "isPartOfComposite": true,
+          "path": "<Keyboard>/a",
+          "groups": "KeyboardMouse"
+        },
+        {
+          "isComposite": false,
+          "name": "right",
+          "id": "eaa4e548-b05b-42e3-9386-8b75f13b9856",
+          "action": "Move",
+          "isPartOfComposite": true,
+          "path": "<Keyboard>/d",
+          "groups": "KeyboardMouse"
+        },
+        {
+          "isComposite": false,
+          "name": "",
+          "id": "f0c2cae1-2de7-4779-8a10-f868a7a651c3",
+          "action": "Cursor",
+          "isPartOfComposite": false,
+          "path": "<Keyboard>/rightAlt",
+          "groups": "KeyboardMouse"
+        }
+      ],
+      "actions": [
+        {
+          "name": "Move",
+          "id": "be353080-22ba-4659-bd48-ad03af1d12aa",
+          "expectedControlType": "Vector2",
+          "interactions": "",
+          "initialStateCheck": true,
+          "processors": "",
+          "type": "Value"
+        },
+        {
+          "name": "Look",
+          "id": "94823599-d6ea-4ba3-98b3-23efb044ca4c",
+          "expectedControlType": "Vector2",
+          "interactions": "",
+          "initialStateCheck": true,
+          "processors": "",
+          "type": "Value"
+        },
+        {
+          "name": "Zoom",
+          "id": "cf102cbc-dd3e-4b02-b059-4bff1cfe71b1",
+          "expectedControlType": "Axis",
+          "interactions": "",
+          "initialStateCheck": true,
+          "processors": "",
+          "type": "Value"
+        },
+        {
+          "name": "Attack",
+          "id": "c4ffae24-58c3-4580-87bd-4c4932f8007b",
+          "expectedControlType": "Button",
+          "interactions": "",
+          "initialStateCheck": false,
+          "processors": "",
+          "type": "Button"
+        },
+        {
+          "name": "Skill1",
+          "id": "fbc751e6-d2a5-477e-bbf7-a1f9bad502a5",
+          "expectedControlType": "Button",
+          "interactions": "",
+          "initialStateCheck": false,
+          "processors": "",
+          "type": "Button"
+        },
+        {
+          "name": "Skill2",
+          "id": "8fd73241-677a-4eb8-b0bc-b22158c3536e",
+          "expectedControlType": "Button",
+          "interactions": "",
+          "initialStateCheck": false,
+          "processors": "",
+          "type": "Button"
+        },
+        {
+          "name": "Skill3",
+          "id": "10ec5001-3ec5-4832-baf8-5deb11046e87",
+          "expectedControlType": "Button",
+          "interactions": "",
+          "initialStateCheck": false,
+          "processors": "",
+          "type": "Button"
+        },
+        {
+          "name": "Cursor",
+          "id": "dde9246e-f2eb-44fa-843e-a41d2fa2f0d8",
+          "expectedControlType": "Button",
+          "interactions": "",
+          "initialStateCheck": false,
+          "processors": "",
+          "type": "Button"
+        },
+        {
+          "name": "Pause",
+          "id": "71bb37f2-2762-40da-a410-9ed27df6775c",
+          "expectedControlType": "Button",
+          "interactions": "",
+          "initialStateCheck": false,
+          "processors": "",
+          "type": "Button"
+        }
+      ]
+    }
+  ],
+  "controlSchemes": [
+    {
+      "bindingGroup": "KeyboardMouse",
+      "name": "KeyboardMouse",
+      "devices": [
+        {
+          "isOptional": false,
+          "isOR": false,
+          "devicePath": "<Keyboard>"
+        },
+        {
+          "isOptional": false,
+          "isOR": false,
+          "devicePath": "<Mouse>"
+        }
+      ]
+    }
+  ]
+}

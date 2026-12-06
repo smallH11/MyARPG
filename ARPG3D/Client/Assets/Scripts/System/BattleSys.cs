@@ -62,7 +62,7 @@ public class BattleSys : SystemRoot
 
     public void SetMoveDir(Vector2 dir)
     {
-        battleMgr.SetSelfPlayerMoveDir(dir);
+        if (battleMgr != null) battleMgr.SetSelfPlayerMoveDir(dir);
     }
 
     public void ReqReleaseSkill(int index)
@@ -71,7 +71,8 @@ public class BattleSys : SystemRoot
     }
     public Vector2 GetDirInput()
     {
-        return playerCtrlWnd.currentDir;
+        return PlayerInputController.Instance != null
+            ? PlayerInputController.Instance.MoveInput : Vector2.zero;
     }
 
     public void EndBattle(bool isWin, int restHp)

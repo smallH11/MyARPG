@@ -75,20 +75,20 @@ public class MainCitySys : SystemRoot
         player.transform.localEulerAngles = mapData.playerBornRote;
         player.transform.localScale = new Vector3(1.5F, 1.5F, 1.5F);
 
-        //相机初始化
-        Camera.main.transform.position = mapData.mainCamPos;
-        Camera.main.transform.localEulerAngles = mapData.mainCamRote;
-
         playerController = player.GetComponent<PlayerController>();
         playerController.Init();
 
         nav = player.GetComponent<NavMeshAgent>();
         characterController = player.GetComponent<CharacterController>();
+        PlayerInputController.Instance.Bind(playerController, false);
     }
 
     public void SetMoveDir(Vector2 dir)
     {
-        StopNavTask();
+        if (playerController == null) return;
+        // Zero input must not cancel a task's automatic navigation.
+        if (dir != Vector2.zero) StopNavTask();
+        else if (isNavGuide) return;
         if (dir == Vector2.zero)
         {
             playerController.SetBlend(Constants.BlendIdle);
@@ -174,7 +174,6 @@ public class MainCitySys : SystemRoot
         if(isNavGuide)
         {
             IsArriveNavPos();
-            playerController.SetCam();
         }
     }
     private void IsArriveNavPos()

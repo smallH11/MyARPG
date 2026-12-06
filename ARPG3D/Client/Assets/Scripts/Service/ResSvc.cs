@@ -32,6 +32,8 @@ public class ResSvc : MonoBehaviour
     Action prgCB = null;
     public void AsyncLoadScene(string sceneName, Action action)
     {
+        if (PlayerInputController.Instance != null)
+            PlayerInputController.Instance.PrepareForSceneChange();
         //显示加载界面
         GameRoot.Instance.loadingWnd.SetWndState();
 

@@ -15,9 +15,6 @@ public class MainCityWnd : WindowRoot
     public Text text_Exp;
 
     public Image Img_PowerSlider;
-    public Image Img_Touch;
-    public Image Img_DirBg;
-    public Image Img_DirPoint;
 
     public Button Btn_AutoGuide;
 
@@ -26,10 +23,6 @@ public class MainCityWnd : WindowRoot
     public Animation Anim_BtnMenu;
     private bool MenuState = true;
 
-    private Vector2 defaultPos = Vector2.zero;
-    private Vector2 startPos = Vector2.zero;
-    private float pointDis;
-
     private AutoGuideCfg curAutoGuideCfg;
     protected override void InitWnd()
     {
@@ -37,11 +30,6 @@ public class MainCityWnd : WindowRoot
 
         RefreshUI();
 
-        defaultPos = Img_DirBg.transform.position;
-        pointDis = (float)(Screen.height * 1.0 / Constants.ScreenStandardHeight * Constants.ScreenOPDis);
-        SetActive(Img_DirPoint, false);
-
-        RegisterTouchEvts();
     }
 
     //初始化UI
@@ -185,38 +173,4 @@ public class MainCityWnd : WindowRoot
     }
 
 
-    //摇杆
-    public void RegisterTouchEvts()
-    {
-        OnClickDown(Img_Touch.gameObject, (PointerEventData evt) =>
-        {
-            startPos = evt.position;
-            SetActive(Img_DirPoint, true);
-            Img_DirBg.transform.position = evt.position;
-        });
-
-        OnClickUp(Img_Touch.gameObject, (PointerEventData evt) =>
-        {
-            Img_DirBg.transform.position = defaultPos;
-            Img_DirPoint.transform.localPosition = Vector2.zero;
-            SetActive(Img_DirPoint, false);
-            MainCitySys.Instance.SetMoveDir(Vector2.zero);
-        });
-
-        OnDrag(Img_Touch.gameObject, (PointerEventData evt) =>
-        {
-            Vector2 dir = evt.position - startPos;
-            float len = dir.magnitude;
-            if (len > pointDis)
-            {
-                Vector2 clampDir = Vector2.ClampMagnitude(dir, pointDis);
-                Img_DirPoint.transform.position = startPos + clampDir;
-            }
-            else
-            {
-                Img_DirPoint.transform.position = evt.position;
-            }
-            MainCitySys.Instance.SetMoveDir(dir.normalized);
-        });
-    }
 }

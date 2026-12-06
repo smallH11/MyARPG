@@ -24,6 +24,7 @@ public class BattleEndWnd : WindowRoot
     public Animation Anim_reward;
 
     private FBEndType endType = FBEndType.None;
+    public bool IsPause => endType == FBEndType.Pause;
     protected override void InitWnd()
     {
         base.InitWnd();

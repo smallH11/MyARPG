@@ -22,6 +22,9 @@ public class GameRoot : MonoBehaviour
         //将所有UI界面隐藏（仅显示动态提示的父物体）
         ClearUIRoot();
 
+        // Input and world-camera ownership persist across scene changes with GameRoot.
+        gameObject.AddComponent<PlayerInputController>();
+
         //初始化
         Init();
     }

@@ -1,10 +1,12 @@
 # DarkGod 项目知识概览
 
-最后核对日期：2026-12-02（Asia/Shanghai）。
+最后核对日期：2026-12-06（Asia/Shanghai；本次更新玩家输入与相机部分）。
 
 本文件用于给新会话提供项目背景，避免重复全量读取。来源是本地源码、Unity 场景与预制体的序列化信息、ProjectSettings、工程文件和九个 XML 配置。已梳理客户端 53 个业务脚本、服务端 18 个 C# 文件（含 AssemblyInfo）、共享协议 2 个源文件以及 SVN 编辑器工具。第三方 DLL 未反编译，模型、贴图、音视频未逐项视觉或听觉验证；未启动 Unity、服务端或数据库，未编译和执行测试。下文的行为描述是静态代码结论，不代表功能已端到端验收。
 
 所有代码路径均相对于项目根目录。修改、定位 Bug 或确认现状时，应按本文件的路径核对相关源码。
+
+2026-12-06 已对新的玩家输入和相机链执行 Unity Play 模式冒烟验证，使用内存测试数据覆盖主城 `SceneMainCity 1` 与实际副本 `DemoScene_01`；详细通过项与未验证项见 [PLAYER_CONTROLS.md](PLAYER_CONTROLS.md)。其余模块仍按上述静态快照解读。
 
 ## 1. 项目定位与技术栈
 
@@ -14,7 +16,8 @@ DarkGod 是含联网账号和养成存档的 3D ARPG：登录/自动注册 → �
 | --- | --- | --- |
 | Unity | 2022.3.49f1c1 | Client/ProjectSettings/ProjectVersion.txt |
 | 渲染 | 内置管线，m_CustomRenderPipeline 为 0 | Client/ProjectSettings/GraphicsSettings.asset |
-| 界面/输入 | UGUI、EventSystems、旧输入系统，activeInputHandler=0 | UIWindow、ProjectSettings.asset |
+| 界面/输入 | UGUI、InputSystemUIInputModule、Input System 1.11.2，activeInputHandler=1 | PlayerInputController、UIWindow、ProjectSettings.asset |
+| 世界相机 | Cinemachine 2.10.7，运行时创建 FreeLook、Brain 与碰撞避障，角色生成时重绑 | Service/ThirdPersonCameraController.cs |
 | 导航 | 主城 NavMeshAgent；手动移动 CharacterController | MainCitySys、Controller |
 | 资源 | Resources.Load、场景异步加载、字典缓存 | Service/ResSvc.cs |
 | 服务端 | C# 控制台，.NET Framework 4.8 | Server/Server/Server.csproj |
@@ -22,7 +25,7 @@ DarkGod 是含联网账号和养成存档的 3D ARPG：登录/自动注册 → �
 | 存储 | MySql.Data，account 表，参数化 SQL | Server/Server/04DB/DBMgr.cs |
 | 网络地址 | 127.0.0.1:8080 | Server/Protocal/GameMsg.cs，SrvCfg |
 
-关键 Unity 包：AI Navigation 1.1.7、UGUI 1.0.0、TextMeshPro 3.0.7、Timeline 1.7.6、Visual Scripting 1.9.4、Memory Profiler 1.2.0。安装包不等于业务已使用全部功能；当前窗口代码主要使用 UnityEngine.UI.Text。
+关键 Unity 包：Input System 1.11.2、Cinemachine 2.10.7、AI Navigation 1.1.7、UGUI 1.0.0、TextMeshPro 3.0.7、Timeline 1.7.6、Visual Scripting 1.9.4、Memory Profiler 1.2.0。当前窗口代码主要使用 UnityEngine.UI.Text。输入与相机改造的操作说明及运行记录见 [PLAYER_CONTROLS.md](PLAYER_CONTROLS.md)。
 
 没有发现实时玩家位置/战斗同步、房间或服务器战斗模拟模块。联网主要覆盖账号、主城养成、聊天、任务、体力和副本准入/结算。
 
@@ -64,7 +67,7 @@ Server/
 | 3 | SceneOrge.unity | MapMgr、TriggerData；触发波次 2 和 3 |
 | 未加入构建 | Test.unity | 未在该场景直接识别到自有脚本引用 |
 
-`AssassinCity.prefab` 和 `AssassinBattle.prefab` 绑定 PlayerController；`MonsterSoldier_1.prefab` 和 `MonsterBoss_1.prefab` 绑定 MonsterController。场景内的实例覆盖及实际运行效果仍应通过 Unity 核验。
+当前 PathDefine 使用 `GirlCity.prefab` 和 `GirlBattle.prefab`，两者绑定 PlayerController；实际主城为 `SceneMainCity 1`，当前副本为 `Assets/StylizedNatureBundle/Demo/Scenes/DemoScene_01.unity`（map.xml 的 10001）。上表保留构建列表中的原有场景；不要据旧场景名定位本次玩家改造。`MonsterSoldier_1.prefab` 和 `MonsterBoss_1.prefab` 绑定 MonsterController。
 
 自定义 Tag：MapRoot、CharShowCam、floor；代码另外使用 Unity 的 Player Tag 和 Camera.main。Layer：6 DynamicItem、8 Floor、9 Player、10 Monster；SkillMgr 会临时关闭 9/10 层之间的全局碰撞。
 
@@ -72,7 +75,7 @@ Server/
 
 ### 3.1 客户端
 
-`GameRoot.Start` 设置单例，调用 DontDestroyOnLoad，关闭 Canvas 下的窗口，再依次初始化：NetSvc → ResSvc → AudioSvc → TimerSvc → LoginSys → MainCitySys → FubenSys → BattleSys。随后打开 DynamicWnd，进入登录场景。
+`GameRoot.Start` 设置单例，调用 DontDestroyOnLoad，关闭 Canvas 下的窗口，建立 PlayerInputController 与 ThirdPersonCameraController，再依次初始化：NetSvc → ResSvc → AudioSvc → TimerSvc → LoginSys → MainCitySys → FubenSys → BattleSys。随后打开 DynamicWnd，进入登录场景。ResSvc 开始加载时解绑旧角色并清理输入；MainCitySys / BattleMgr 创建角色后绑定新输入与相机目标。
 
 GameRoot 保留 PlayerData；登录响应整体赋值，其余响应通过 SetPlayerDataByGuide/Strong/Buy/Power/Task/TaskPsh/FBStart/FBEnd 更新对应字段。业务系统收到响应后刷新窗口；战斗用独立 BattleProps 和 HP，不是直接扣存档中的最大 hp。
 
@@ -113,6 +116,8 @@ GameRoot 保留 PlayerData；登录响应整体赋值，其余响应通过 SetPl
 | Service/AudioSvc.cs | BG/UI/角色音效，StopBGMusic |
 | Service/TimerSvc.cs | PETimer 包装：AddTimeTask、DelTask、GetNowTime |
 | Service/PETimer.cs | 时间/帧任务、次数（0 为无限）、删除/替换、ID 回收、时间工具 |
+| Service/PlayerInputController.cs | 持有独立的键鼠 InputActionAsset 实例；统一移动、战斗与光标状态，模态界面/失焦/加载时清理输入；方向不再来自 UI |
+| Service/ThirdPersonCameraController.cs | 常驻 FreeLook 和独立跟随锚点，世界空间环绕、滚轮缩放与 CinemachineCollider 避障；每次生成玩家后重新绑定主相机 |
 
 ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没有通用对象池。异步场景加载共用一个 prgCB，依赖调用方避免并发覆盖。两端配置类存在各自定义，服务端只解析所需的经济字段，不共享客户端 Unity 类型。
 
@@ -134,7 +139,7 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | LoginWnd.cs | PlayerPrefs 记忆 Account/Password；发送 ReqLogin；公告按钮占位 |
 | CreateWnd.cs | 按女性名字库生成默认名字，随机和提交 ReqName |
 | LoadingWnd.cs | 进度文字、填充与滑块头位置 |
-| MainCityWnd.cs | 战力、体力、经验条、任务头像、菜单动画、主城摇杆、功能按钮 |
+| MainCityWnd.cs | 战力、体力、经验条、任务头像、菜单动画及功能按钮；摇杆及触摸区域已移除 |
 | InfoWnd.cs | 职业“暗夜刺客”、基本/详细属性、经验体力、角色拖动 |
 | GuideWnd.cs | 按 # 和竖线解析对话，0 为玩家，其余为 NPC；替换 $name，结束发 ReqGuide |
 | StrongWnd.cs | 六部位选择、十星预览、下级属性和成本、客户端检查后发 ReqStrong |
@@ -142,7 +147,7 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | BuyWnd.cs | 类型 1 体力、2 金币；请求固定 cost=10；发送后禁用确认按钮 |
 | TaskWnd.cs | 解析任务串、未领取排前、实例化 TaskItem、提交领奖 |
 | FubenWnd.cs | 根据 fuben%10000 显示关卡和当前标记，检查体力后发 ReqFBFight |
-| PlayerCtrlWnd.cs | 战斗摇杆、普攻、三技能 CD、经验、自己/Boss 血条；Space 普攻，数字 1/2/3 技能；头像打开暂停 |
+| PlayerCtrlWnd.cs | 普攻和三技能释放入口、CD、经验、自己/Boss 血条；左键普攻、数字 1/2/3 技能由统一输入层触发；图标仅显示键位与冷却；头像或 Esc 打开暂停 |
 | BattleEndWnd.cs | Pause/Win/Lose 显示，分时奖励动画和音效，退出/确认回主城 |
 | DynamicWnd.cs | 线程加锁的提示队列、提示动画、怪物 HP Item 字典、伤害/暴击/闪避 |
 | ItemEntityHP.cs | 世界坐标投影跟随，红色即时与灰色缓动血条，伤害/暴击/闪避动画 |
@@ -168,7 +173,7 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | Battle/Entity/EntityPlayer.cs | 操作方向、最近敌人目标朝向、自己的血条和闪避 |
 | Battle/Entity/EntityMonster.cs | 每项战斗属性乘 mLevel；随机思考间隔 0.1～0.5 秒（首次 2 秒）；追击/近距攻击、普通怪可受击/Boss 抗打断 |
 | Battle/Controller/Controller.cs | MonoBehaviour，Animator/CharacterController、Dir、Blend/Action、两种攻击朝向、技能位移状态 |
-| Battle/Controller/PlayerController.cs | 相对相机移动、Blend 平滑、相机固定偏移跟随、预绑定特效字典、技能位移 |
+| Battle/Controller/PlayerController.cs | 相对相机移动、Blend 平滑、预绑定特效字典、技能位移；不再写入主相机位置 |
 | Battle/Controller/MonsterController.cs | 世界方向朝向、普通移动和向下贴地；当前未消费基类 skillMove 状态 |
 
 逻辑实体通过 SetCtrl 绑定模型组件。怪物不会在服务器运行 AI，玩家也没有远程实体复制。
@@ -257,7 +262,7 @@ PlayerData：身份 id/name；成长 lv/exp；资源 power/coin/diamond/crystal�
 - 升级所需经验 = 100×lv²，CalcExp 可跨多级，升级后保留剩余经验；该方法本身不提升战斗属性。
 - 体力上限 = floor((lv-1)/10)×150+150；1～10 级 150、11～20 级 300。
 - 在线全服计时恢复 5 分钟 +2；登录时按 now-time 的完整 5 分钟段补算离线恢复并限制上限。购买体力直接加 100，未按自然恢复上限截断。
-- 移速：玩家 8、怪物 4；Blend 平滑速度 5，血条缓动速度 0.3；摇杆按 1920×1080 基准，半径 90 适配屏高。
+- 移速：玩家 8、怪物 4；Blend 平滑速度 5，血条缓动速度 0.3；WASD 使用归一化方向，斜向不额外加速。屏幕摇杆已移除。
 
 DBMgr 自动注册默认值：lv=1、exp=26、power=3、coin=5000、diamond=500、crystal=55500；hp=2000、ad=275、ap=265、addef=67、apdef=43、dodge=7、pierce=5、critical=2；name 为空、guideid=1001、fuben=10001、6 个强化等级为 0、6 个任务为 `{id}|0|0`，time 为当前毫秒时间。初始体力低于副本所需 5 点。
 
@@ -319,7 +324,7 @@ DBMgr 使用 account 表，代码读取/写入字段：id、acct、pass、name�
 | K03 | 死亡判断 `target.HP < dmgSum`，相等时扣到 0 却不调用 Die | 同上 |
 | K04 | 服务端直接使用 reqBuy.cost 扣钻，只比较余额；无固定定价、正数与合法 type 检查，负数可增加钻石，非法类型也可扣费 | Server/Server/02System/05BuySys/BuySys.cs |
 | K05 | 副本胜利只检查 win、costtime>0、resthp>0；没有当前入场记录/一次性结算凭证，也未验证实际战斗；可重复或伪造领奖 | Server/Server/02System/08FubenSys/FubenSys.cs |
-| K06 | 暂停标记主要用于怪物 Idle/Move AI，未统一冻结输入、技能任务、控制器和结算检测 | EntityMonster.cs、BattleMgr.cs、PlayerCtrlWnd.cs、TimerSvc.cs |
+| K06 | 暂停窗口现已屏蔽玩家输入并停止普通移动；原技能任务、技能位移和结算计时仍非统一时间冻结 | PlayerInputController.cs、EntityMonster.cs、BattleMgr.cs、TimerSvc.cs |
 | K07 | DestroyBattle 未统一清理所有全局计时回调；受击/出生/特效/结算动画回调可能晚于实体或窗口生命周期 | BattleSys.cs、FSM、PlayerController.cs、BattleEndWnd.cs |
 | K08 | 多处服务端请求直接用未验证的下标/ID/会话数据，例如 strongArr[pos]、nextCfg、taskData、mapCfg；异常消息可能触发空引用或越界 | Server/Server/02System/、NetSvc.HandleOutMsg |
 | K09 | 在线数据先变更再写库，失败无统一回滚；部分任务进度推送先于存档 | CacheSvc、业务系统、DBMgr |
