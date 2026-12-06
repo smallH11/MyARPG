@@ -6,8 +6,6 @@ public class StateIdle : IState
 {
     public void Enter(EntityBase entity, params object[] args)
     {
-        PECommon.Log("Enter StateIdle.");
-
         entity.currentAniState = AniState.Idle;
         entity.SetDir(Vector2.zero);
         entity.skEndCB = -1;
@@ -15,12 +13,10 @@ public class StateIdle : IState
 
     public void Exit(EntityBase entity, params object[] args)
     {
-        PECommon.Log("Exit StateIdle.");
     }
 
     public void Process(EntityBase entity, params object[] args)
     {
-        PECommon.Log("Process StateIdle.");
 
         if (entity.nextSkillID != 0)
         {
