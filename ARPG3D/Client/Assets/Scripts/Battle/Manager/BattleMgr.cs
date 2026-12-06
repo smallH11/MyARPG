@@ -261,12 +261,7 @@ public class BattleMgr : MonoBehaviour
             foreach (var item in entityMonsterDic)
             {
                 item.Value.SetActive(true);
-                item.Value.Born();
-                TimerSvc.Instance.AddTimeTask((int id) =>
-                {
-                    //出生1秒钟后进入Idle
-                    item.Value.Idle();
-                }, 1000);
+                item.Value.Idle();
             }
         }, 500);
     }

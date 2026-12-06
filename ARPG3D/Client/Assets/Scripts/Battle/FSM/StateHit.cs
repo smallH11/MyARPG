@@ -45,7 +45,14 @@ public class StateHit : IState
                 clipName.Contains("Hit") ||
                 clipName.Contains("HIT"))
             {
-                return clips[i].length;
+                if(entity.entityType == EntityType.Player)
+                {
+                    return clips[i].length / 3;
+                }
+                else
+                {
+                    return clips[i].length;
+                }
             }
         }
         //保护值
