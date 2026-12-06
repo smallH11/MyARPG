@@ -13,6 +13,11 @@ public class PlayerController : Controller
     public GameObject FX_DaggerNormal4;
     public GameObject FX_DaggerNormal5;
 
+    [SerializeField, Min(0.01f)]
+    private float rotationSmoothTime = 0.12f;
+
+    private float rotationVelocity;
+    private Vector3 moveDirection;
     private float currentBlend;
     private float targetBlend;
 
@@ -82,6 +87,11 @@ public class PlayerController : Controller
             SetDir();
             SetMove();
         }
+        else
+        {
+            // Do not carry movement turn momentum into attacks or the next movement.
+            rotationVelocity = 0;
+        }
 
         if (skillMove)
         {
@@ -92,15 +102,19 @@ public class PlayerController : Controller
     {
         if(!InitCam())
         {
+            moveDirection = Vector3.zero;
             return;
         }
         float angle = Vector2.SignedAngle(Dir, new Vector2(0, 1)) + Trans_Cam.eulerAngles.y;
-        Vector3 eulerAngles = new Vector3(0, angle, 0);
-        transform.localEulerAngles = eulerAngles;
+        float smoothedAngle = Mathf.SmoothDampAngle(transform.eulerAngles.y, angle,
+            ref rotationVelocity, rotationSmoothTime);
+        transform.rotation = Quaternion.Euler(0, smoothedAngle, 0);
+        // Keep input responsive while the character visually turns toward it.
+        moveDirection = Quaternion.Euler(0, angle, 0) * Vector3.forward;
     }
     private void SetMove()
     {
-        characterController.Move(transform.forward * Time.deltaTime * Constants.PlayerMoveSpeed);
+        characterController.Move(moveDirection * Time.deltaTime * Constants.PlayerMoveSpeed);
         characterController.Move(Vector3.down * Time.deltaTime * Constants.MonsterMoveSpeed);
     }
     private void SetSkillMove()

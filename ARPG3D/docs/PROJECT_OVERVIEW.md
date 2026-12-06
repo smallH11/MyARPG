@@ -173,7 +173,7 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | Battle/Entity/EntityPlayer.cs | 操作方向、最近敌人目标朝向、自己的血条和闪避 |
 | Battle/Entity/EntityMonster.cs | 每项战斗属性乘 mLevel；随机思考间隔 0.1～0.5 秒（首次 2 秒）；追击/近距攻击、普通怪可受击/Boss 抗打断 |
 | Battle/Controller/Controller.cs | MonoBehaviour，Animator/CharacterController、Dir、Blend/Action、两种攻击朝向、技能位移状态 |
-| Battle/Controller/PlayerController.cs | 相对相机移动、Blend 平滑、预绑定特效字典、技能位移；不再写入主相机位置 |
+| Battle/Controller/PlayerController.cs | 相对相机移动、SmoothDampAngle 平滑转身（默认 0.12 秒缓动参数）、Blend 平滑、预绑定特效字典、技能位移；移动方向与视觉朝向分离，不再写入主相机位置 |
 | Battle/Controller/MonsterController.cs | 世界方向朝向、普通移动和向下贴地；当前未消费基类 skillMove 状态 |
 
 逻辑实体通过 SetCtrl 绑定模型组件。怪物不会在服务器运行 AI，玩家也没有远程实体复制。

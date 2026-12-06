@@ -6,7 +6,7 @@
 
 | 操作 | 键位及行为 |
 | --- | --- |
-| 移动 | WASD，以镜头水平朝向为基准；角色转向实际移动方向，斜向不加速 |
+| 移动 | WASD，以镜头水平朝向为基准；角色平滑转向实际移动方向，斜向不加速 |
 | 普攻 | 鼠标左键，每次按下触发，保留五段连击窗口 |
 | 技能 | 数字键 1、2、3，沿用原技能与冷却检查 |
 | 观察 / 缩放 | 默认隐藏并锁定光标；移动鼠标环绕角色，滚轮调节距离 |
@@ -24,6 +24,7 @@
 - 沿用用户安装的 Input System 1.11.2 与 Cinemachine 2.10.7；输入后端为新系统（activeInputHandler=1）。GameRoot 的 EventSystem 已换为 InputSystemUIInputModule，其默认 UI 动作在 OnEnable 时分配。
 - 输入动作保存在 Resources/Input/PlayerControls.inputactions。PlayerInputController 克隆独立动作实例，在 GameRoot 下常驻；MoveInput 同时供主城移动、战斗 FSM 和攻击朝向读取。原 UI 不再保存方向。
 - 移动输入继续走 MainCitySys / BattleSys 与原 CharacterController、Entity 和 FSM。普攻及技能经过 PlayerCtrlWnd 的原释放入口与冷却检查，不直接绕到 SkillMgr。
+- 切换移动方向时，PlayerController 使用 SmoothDampAngle 缓动角色朝向，默认 rotationSmoothTime 为 0.12 秒；该值是缓动时间参数，不是完整掉头的固定时长。位移直接使用输入的世界方向，避免角色转身时继续向旧方向移动。停止移动时清零转向速度；攻击和技能继续使用原有独立朝向入口。
 - WindowRoot 在窗口状态变化时立即刷新控制状态；输入层也每帧检查窗口，处理 Alt、失焦、切场景和销毁。恢复控制的首帧屏蔽攻击边沿，避免关闭界面的点击漏到普攻。
 - ResSvc 开始加载时解绑旧角色。MainCitySys 和 BattleMgr 完成玩家初始化后重新绑定输入与世界相机；登录展示与角色详情相机保留原用途。
 - ThirdPersonCameraController 在 GameRoot 下创建一套 FreeLook、三个子 Rig 和独立位置锚点，在当前主相机上配置 Brain。锚点不继承角色朝向，主城与战斗模型缩放差异由目标高度处理。旧 PlayerController.SetCam 及主城/战斗初始化的主相机写入已移除。
@@ -41,6 +42,7 @@
 | 资源绑定 | 两个窗口预制体与 GameRoot 无重复 ID 或悬空本地引用；GameRoot 的预制体覆盖目标均存在，原 GUID 保留 |
 | 新 UI 输入 | 登录场景加载正常；InputSystemUIInputModule 已加载默认动作；用虚拟鼠标在 Alt 状态实际点击主城聊天按钮，聊天窗口成功打开 |
 | 镜头相对移动 | 虚拟键盘 W 产生前进；镜头稳定旋转 90 度后 W 沿新的水平前方移动；W+D 方向长度为 1；松键后输入和角色方向归零 |
+| 平滑转身回归（2026-12-06） | 主城与 DemoScene_01 的实际角色通过 180 度掉头、左右切向、停止后清零转向速度和原攻击朝向检查；359→1 度按最短路径收敛。无障碍临时控制器验证掉头时位移立即反向，视觉朝向逐步过渡。此轮退出 Play 后恢复 GameRoot 编辑场景 |
 | 观察与缩放 | 虚拟鼠标位移改变 FreeLook 轴，滚轮缩小轨道距离；站立旋转镜头不改变角色朝向 |
 | 墙体避障 | 在镜头与跟随目标之间创建临时 BoxCollider，镜头距离从约 5.39 收近至约 2.32；测试对象在 Play 中移除 |
 | Alt / 聊天 / 失焦 | Alt 屏蔽镜头与技能；聊天窗口屏蔽 WASD 和技能；失焦清零方向，恢复后无残留移动 |
