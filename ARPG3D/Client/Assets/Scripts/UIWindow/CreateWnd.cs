@@ -29,7 +29,7 @@ public class CreateWnd : WindowRoot
 
             if (inputField_Name.text != "")
             {
-                //TODO
+                //待实现
                 //发送名字数据到服务器，登录主城
                 GameMsg gameMsg = new GameMsg
                 {

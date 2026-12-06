@@ -63,7 +63,7 @@ public class EntityBase
 
         set
         {
-            //通知UI层TODO
+            //通知UI层待实现
             //PECommon.Log("hp change:" + hp + " to " + value);
             SetHpPrg(hp, value);
             hp = value;

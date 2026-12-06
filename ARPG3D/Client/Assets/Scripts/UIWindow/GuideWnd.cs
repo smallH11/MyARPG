@@ -75,7 +75,7 @@ public class GuideWnd : WindowRoot
         index += 1;
         if (index == dialogArr.Length)
         {
-            //TODO 发送任务引导完成信息
+            //待实现 发送任务引导完成信息
             GameMsg msg = new GameMsg
             {
                 cmd = (int)CMD.ReqGuide,

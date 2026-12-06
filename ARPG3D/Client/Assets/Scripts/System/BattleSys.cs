@@ -25,6 +25,8 @@ public class BattleSys : SystemRoot
 
     public void StartBattle(int mapid)
     {
+        // 仅在成功进入副本后、主城即将卸载前记录返回位置。
+        MainCitySys.Instance.SaveReturnPoint();
         fbid = mapid;
         GameObject obj = new GameObject
         {
@@ -88,7 +90,7 @@ public class BattleSys : SystemRoot
             }
             double endTime = timerSvc.GetNowTime();
             //发送结算战斗请求
-            //TODO
+            //待实现
             GameMsg msg = new GameMsg
             {
                 cmd = (int)CMD.ReqFBFightEnd,

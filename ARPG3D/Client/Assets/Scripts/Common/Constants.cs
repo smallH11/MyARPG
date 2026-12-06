@@ -30,7 +30,7 @@ public enum EntityState
 {
     None,
     BatiState,//霸体状态:不可控制，可受伤害
-    //TODO
+    //待实现
 }
 
 public enum MonsterType
@@ -128,7 +128,7 @@ public class Constants
     public static int ComboSpace = 500;
 
 
-    //AutoGuideNPC
+    //自动引导任务相关的非玩家角色
     public const int NPCWiseMan = 0;
     public const int NPCGeneral = 1;
     public const int NPCArtisan = 2;

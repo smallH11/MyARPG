@@ -97,13 +97,13 @@ public class BattleEndWnd : WindowRoot
     public void OnClick_Exit()
     {
         audioSvc.PlayUIMusic(Constants.UIClickBtn);
-        MainCitySys.Instance.EnterMainCity();
+        MainCitySys.Instance.EnterMainCity(restoreReturnPoint: true);
         BattleSys.Instance.DestroyBattle();
     }
     public void OnClick_Sure()
     {
         audioSvc.PlayUIMusic(Constants.UIClickBtn);
-        MainCitySys.Instance.EnterMainCity();
+        MainCitySys.Instance.EnterMainCity(restoreReturnPoint: true);
         BattleSys.Instance.DestroyBattle();
         //打开副本界面
         FubenSys.Instance.EnterFuben();

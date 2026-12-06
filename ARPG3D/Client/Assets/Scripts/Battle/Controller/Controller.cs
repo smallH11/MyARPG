@@ -40,9 +40,33 @@ public class Controller : MonoBehaviour
 
     protected Transform Trans_Cam;
 
+    private float verticalSpeed;
+
+    // 所有状态统一使用带碰撞检测的移动方式，包括待机和技能位移。
+    protected void MoveCharacter(Vector3 horizontalVelocity)
+    {
+        if (characterController == null || !characterController.enabled)
+        {
+            // 主城寻路会暂时接管移动，并禁用胶囊体控制器。
+            verticalSpeed = 0f;
+            return;
+        }
+
+        if (characterController.isGrounded && verticalSpeed < 0f)
+            verticalSpeed = -2f;
+        else
+            verticalSpeed += Physics.gravity.y * Time.deltaTime;
+
+        horizontalVelocity.y = verticalSpeed;
+        characterController.Move(horizontalVelocity * Time.deltaTime);
+    }
+
     public virtual void Init()
     {
         timerSvc = TimerSvc.Instance;
+        // 生成逻辑会在初始化前设置变换。关闭物理自动同步时，需在首次移动前
+        // 将该位置和朝向同步至底层胶囊体控制器。
+        Physics.SyncTransforms();
     }
 
     public virtual void SetBlend(float blend)

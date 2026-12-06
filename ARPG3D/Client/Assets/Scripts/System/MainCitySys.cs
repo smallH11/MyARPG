@@ -26,6 +26,11 @@ public class MainCitySys : SystemRoot
     private bool isNavGuide = false;
     private Transform[] Trans_NPCPos;
 
+    // 仅在本次会话中有效的返回点，由常驻的 GameRoot 系统管理。
+    private bool hasReturnPoint;
+    private string returnSceneName;
+    private Pose returnPose;
+
     public override void InitSys()
     {
         base.InitSys();
@@ -39,15 +44,22 @@ public class MainCitySys : SystemRoot
     }
 
     //进入主场景
-    public void EnterMainCity()
+    public void EnterMainCity(bool restoreReturnPoint = false)
     {
         MapCfg mapCfg = resSvc.GetMapCfgData(Constants.MainCityMapID);
+        bool useReturnPoint = restoreReturnPoint && hasReturnPoint
+            && returnSceneName == mapCfg.sceneName;
+        Pose spawnPose = useReturnPoint ? returnPose
+            : new Pose(mapCfg.playerBornPos, Quaternion.Euler(mapCfg.playerBornRote));
+        // 登录或创建角色会开始新的主城访问，不应沿用其他会话的位置和朝向。
+        if (!restoreReturnPoint) hasReturnPoint = false;
         resSvc.AsyncLoadScene(mapCfg.sceneName, () =>
         {
             PECommon.Log("Enter MainCity...");
 
             //加载人物模型
-            LoadPlayer(mapCfg);
+            LoadPlayer(spawnPose);
+            if (useReturnPoint) hasReturnPoint = false;
 
             mainCityWnd.SetWndState(true);
 
@@ -68,12 +80,14 @@ public class MainCitySys : SystemRoot
     }
 
     //加载玩家模型
-    private void LoadPlayer(MapCfg mapData)
+    private void LoadPlayer(Pose spawnPose)
     {
         GameObject player = resSvc.LoadPrefab(PathDefine.AssissnCityPlayerPrefab, true);
-        player.transform.position = mapData.playerBornPos;
-        player.transform.localEulerAngles = mapData.playerBornRote;
+        player.transform.position = spawnPose.position;
+        player.transform.rotation = spawnPose.rotation;
         player.transform.localScale = new Vector3(1.5F, 1.5F, 1.5F);
+
+        isNavGuide = false;
 
         playerController = player.GetComponent<PlayerController>();
         playerController.Init();
@@ -83,10 +97,24 @@ public class MainCitySys : SystemRoot
         PlayerInputController.Instance.Bind(playerController, false);
     }
 
+    public void SaveReturnPoint()
+    {
+        // 场景卸载后，其中的玩家引用会变为空。不要使用战斗中的玩家
+        // 或其他场景的坐标覆盖已保存的主城返回点。
+        if (playerController == null) return;
+        string sceneName = resSvc.GetMapCfgData(Constants.MainCityMapID).sceneName;
+        if (playerController.gameObject.scene.name != sceneName) return;
+
+        StopNavTask();
+        returnPose = new Pose(playerController.transform.position, playerController.transform.rotation);
+        returnSceneName = sceneName;
+        hasReturnPoint = true;
+    }
+
     public void SetMoveDir(Vector2 dir)
     {
         if (playerController == null) return;
-        // Zero input must not cancel a task's automatic navigation.
+        // 无方向输入时，不应取消任务的自动寻路。
         if (dir != Vector2.zero) StopNavTask();
         else if (isNavGuide) return;
         if (dir == Vector2.zero)

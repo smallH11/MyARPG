@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>Owns keyboard/mouse state independently of the HUD and battle FSM.</summary>
+/// <summary>独立管理键盘和鼠标状态，不依赖战斗界面和战斗状态机。</summary>
 [DefaultExecutionOrder(-200)]
 public sealed class PlayerInputController : MonoBehaviour
 {
@@ -31,7 +31,7 @@ public sealed class PlayerInputController : MonoBehaviour
                 return false;
             foreach (WindowRoot window in windows)
             {
-                // These are HUDs; every other existing window is modal.
+                // 这些窗口属于常驻状态界面，其余现有窗口均为模态窗口。
                 if (window != null && window.gameObject.activeInHierarchy
                     && !(window is MainCityWnd) && !(window is PlayerCtrlWnd)
                     && !(window is DynamicWnd))
@@ -84,7 +84,7 @@ public sealed class PlayerInputController : MonoBehaviour
         SetCursor(false);
     }
 
-    // Called immediately by WindowRoot, including when UI changes later in a frame.
+    // 由 WindowRoot 立即调用，包括同一帧内稍后发生界面变化的情况。
     public void RefreshControlState()
     {
         if (!IsGameplayAvailable) StopMovement();
@@ -99,7 +99,7 @@ public sealed class PlayerInputController : MonoBehaviour
 
     private void Update()
     {
-        // Escape uses the existing battle pause window; it never closes reward screens.
+        // 按下 Esc 键时使用现有战斗暂停窗口，不关闭奖励界面。
         if (inBattle && player != null && focused && pauseAction.WasPressedThisFrame())
         {
             BattleSys battle = BattleSys.Instance;
@@ -124,7 +124,7 @@ public sealed class PlayerInputController : MonoBehaviour
                 MainCitySys.Instance.SetMoveDir(MoveInput);
         }
 
-        // A click used to close a window or release Alt must not leak into gameplay.
+        // 用于关闭窗口或松开 Alt 键时产生的点击，不应触发游戏操作。
         if (inBattle && combatEnabled && combatWasEnabled)
         {
             PlayerCtrlWnd hud = BattleSys.Instance.playerCtrlWnd;

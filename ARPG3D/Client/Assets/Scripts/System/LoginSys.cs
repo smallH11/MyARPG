@@ -62,7 +62,7 @@ public class LoginSys : SystemRoot
     {
         GameRoot.Instance.SetPlayerName(gameMsg.rspName.name);
 
-        //TODO
+        //待实现
         //跳转场景进入主城
         MainCitySys.Instance.EnterMainCity();
         //打开主城的界面

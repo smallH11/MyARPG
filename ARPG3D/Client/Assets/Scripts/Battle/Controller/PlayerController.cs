@@ -82,21 +82,23 @@ public class PlayerController : Controller
             UpdateMixBlend();
         }
 
+        Vector3 velocity = Vector3.zero;
         if(isMove)
         {
             SetDir();
-            SetMove();
+            velocity = moveDirection * Constants.PlayerMoveSpeed;
         }
         else
         {
-            // Do not carry movement turn momentum into attacks or the next movement.
+            // 不要将移动时的转向惯性带入攻击或下一次移动。
             rotationVelocity = 0;
         }
 
         if (skillMove)
         {
-            SetSkillMove();
+            velocity += transform.forward * skillMoveSpeed;
         }
+        MoveCharacter(velocity);
     }
     private void SetDir()
     {
@@ -109,17 +111,8 @@ public class PlayerController : Controller
         float smoothedAngle = Mathf.SmoothDampAngle(transform.eulerAngles.y, angle,
             ref rotationVelocity, rotationSmoothTime);
         transform.rotation = Quaternion.Euler(0, smoothedAngle, 0);
-        // Keep input responsive while the character visually turns toward it.
+        // 角色逐渐转向输入方向时，仍需保持输入响应及时。
         moveDirection = Quaternion.Euler(0, angle, 0) * Vector3.forward;
-    }
-    private void SetMove()
-    {
-        characterController.Move(moveDirection * Time.deltaTime * Constants.PlayerMoveSpeed);
-        characterController.Move(Vector3.down * Time.deltaTime * Constants.MonsterMoveSpeed);
-    }
-    private void SetSkillMove()
-    {
-        characterController.Move(transform.forward * Time.deltaTime * skillMoveSpeed);
     }
     public override void SetBlend(float blend)
     {

@@ -86,7 +86,7 @@ public class SkillMgr : MonoBehaviour
             int dodgeNum = PETools.randomInt(1, 100, rd);
             if (dodgeNum <= target.Props.dodge)
             {
-                //UI显示闪避 TODO
+                //UI显示闪避 待实现
                 //PECommon.Log("闪避Rate:" + dodgeNum + "/" + target.Props.dodge);
                 target.SetDodge();
                 return;

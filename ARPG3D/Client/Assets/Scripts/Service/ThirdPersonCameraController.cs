@@ -1,7 +1,7 @@
 using Cinemachine;
 using UnityEngine;
 
-/// <summary>One persistent world-camera rig, rebound whenever the player respawns.</summary>
+/// <summary>常驻的世界相机控制架构，在玩家每次重新生成时重新绑定。</summary>
 [DefaultExecutionOrder(-100)]
 public sealed class ThirdPersonCameraController : MonoBehaviour
 {
@@ -35,7 +35,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
 
         if (freeLook == null) CreateRig();
         anchor.position = target.position + Vector3.up * height;
-        // The anchor is deliberately independent of character rotation and scale.
+        // 锚点独立于角色的旋转和缩放。
         anchor.rotation = Quaternion.identity;
         freeLook.Follow = anchor;
         freeLook.LookAt = anchor;
@@ -94,7 +94,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         PlayerInputController input = PlayerInputController.Instance;
         if (input == null || !input.CanLook) return;
         Vector2 look = input.LookInput;
-        // Mouse delta already represents this frame's displacement; do not multiply by deltaTime.
+        // 鼠标增量已表示本帧位移，无需再乘以帧间隔。
         freeLook.m_XAxis.Value = Mathf.Repeat(freeLook.m_XAxis.Value + look.x * mouseSensitivity + 180, 360) - 180;
         freeLook.m_YAxis.Value = Mathf.Clamp01(freeLook.m_YAxis.Value - look.y * verticalSensitivity);
         if (input.ZoomInput != 0)

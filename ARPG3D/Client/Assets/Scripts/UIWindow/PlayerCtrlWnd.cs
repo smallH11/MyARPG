@@ -77,7 +77,7 @@ public class PlayerCtrlWnd : WindowRoot
                 case "Btn_Skill3": hint = "3"; break;
                 default: continue;
             }
-            // These buttons are now HUD indicators, not a second combat input path.
+            // 这些按钮现在仅用于战斗界面状态提示，不再额外接收战斗操作输入。
             button.transition = Selectable.Transition.None;
             button.interactable = false;
             if (button.transform.Find("KeyHint") != null) continue;

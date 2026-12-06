@@ -1,6 +1,6 @@
 # DarkGod 项目知识概览
 
-最后核对日期：2026-12-06（Asia/Shanghai；本次更新玩家输入与相机部分）。
+最后核对日期：2026-12-06（Asia/Shanghai；本次更新玩家输入、相机、角色贴地与怪物跟随血条可见性）。
 
 本文件用于给新会话提供项目背景，避免重复全量读取。来源是本地源码、Unity 场景与预制体的序列化信息、ProjectSettings、工程文件和九个 XML 配置。已梳理客户端 53 个业务脚本、服务端 18 个 C# 文件（含 AssemblyInfo）、共享协议 2 个源文件以及 SVN 编辑器工具。第三方 DLL 未反编译，模型、贴图、音视频未逐项视觉或听觉验证；未启动 Unity、服务端或数据库，未编译和执行测试。下文的行为描述是静态代码结论，不代表功能已端到端验收。
 
@@ -126,11 +126,13 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | 文件 | 主要职责 |
 | --- | --- |
 | System/LoginSys.cs | EnterLogin 加载场景/音乐；RspLogin 保存玩家，无名开 CreateWnd，有名入主城；RspName 设置名称并入城 |
-| System/MainCitySys.cs | 主城角色/相机、移动、NavMesh 引导、角色展示、所有主城窗口入口，以及引导/强化/聊天/购买/任务/体力响应 |
+| System/MainCitySys.cs | 主城角色/相机、移动、NavMesh 引导、角色展示、所有主城窗口入口；缓存副本离开点并恢复位置/朝向，以及引导/强化/聊天/购买/任务/体力响应 |
 | System/FubenSys.cs | 打开副本窗口；RspFBFight 更新体力、关闭主城与选择窗、启动 BattleSys |
 | System/BattleSys.cs | 创建 GameRoot 子节点 BattleRoot 及 BattleMgr；记录开始时间；胜利提交结算，失败直接显示；销毁战斗和血条 |
 
 主城手动输入会停止自动寻路；导航启用 NavMeshAgent 并禁用 CharacterController，到 NPC 0.5 距离内停下并打开对话。InfoWnd 的 RawImage 配合 CharShowCam 展示当前角色，水平拖动旋转角色。
+
+2026-12-06 副本返回点：MainCitySys 随 GameRoot 常驻，使用有效标志、主城场景名和 Pose 在当前会话内缓存离开位置与朝向。BattleSys.StartBattle 在场景卸载前调用 SaveReturnPoint，停止旧导航并记录当前主城角色；仅打开或取消副本选择窗不会记录。BattleEndWnd 的退出和结算确认均调用 EnterMainCity(restoreReturnPoint:true)，在新角色 Init（含物理位置同步）及相机绑定之前应用返回点，成功恢复后消费缓存。默认 EnterMainCity() 用于登录/创建角色，清空旧缓存并使用配置出生点；没有有效返回点或场景不匹配时同样回退到配置。缓存不修改地图配置，不写入 PlayerPrefs、协议或数据库，也不承诺跨进程恢复。
 
 ### 4.3 界面组件
 
@@ -150,9 +152,11 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | PlayerCtrlWnd.cs | 普攻和三技能释放入口、CD、经验、自己/Boss 血条；左键普攻、数字 1/2/3 技能由统一输入层触发；图标仅显示键位与冷却；头像或 Esc 打开暂停 |
 | BattleEndWnd.cs | Pause/Win/Lose 显示，分时奖励动画和音效，退出/确认回主城 |
 | DynamicWnd.cs | 线程加锁的提示队列、提示动画、怪物 HP Item 字典、伤害/暴击/闪避 |
-| ItemEntityHP.cs | 世界坐标投影跟随，红色即时与灰色缓动血条，伤害/暴击/闪避动画 |
+| ItemEntityHP.cs | LateUpdate 世界坐标投影跟随；投影深度小于相机近裁剪面时用 CanvasGroup 隐藏，回到前方自动恢复；红色即时与灰色缓动血条，伤害/暴击/闪避动画 |
 
 窗口多数引用已绑定在 GameRoot 场景中；Resources/PrefabUI 也保存对应预制体。不是每次打开窗口都动态加载。任务项和怪物血条则通过 ResSvc 动态实例化。
+
+2026-12-06 修复相机后方敌人的跟随血条仍显示：ItemEntityHP 检查 WorldToScreenPoint 的深度，隐藏时仍保留组件更新和血量缓动；目标或主相机缺失时隐藏。Unity MCP 已确认连接本工程并完成脚本编译，控制台无错误；在编辑器临时预览场景中实例化实际血条预制体，验证初始隐藏、前方显示、后方隐藏且组件保持启用、隐藏期间血量更新、近裁剪面以内隐藏、返回前方恢复、目标销毁后隐藏，全部通过。此项未进行完整副本 Play 模式验收。
 
 ### 4.4 战斗管理器
 
@@ -172,11 +176,19 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | Battle/Entity/EntityBase.cs | 非 MonoBehaviour 逻辑实体；BattleProps、HP、状态、canControl/canRlsSkill、连招队列；委托控制器；跟踪技能计时任务 |
 | Battle/Entity/EntityPlayer.cs | 操作方向、最近敌人目标朝向、自己的血条和闪避 |
 | Battle/Entity/EntityMonster.cs | 每项战斗属性乘 mLevel；随机思考间隔 0.1～0.5 秒（首次 2 秒）；追击/近距攻击、普通怪可受击/Boss 抗打断 |
-| Battle/Controller/Controller.cs | MonoBehaviour，Animator/CharacterController、Dir、Blend/Action、两种攻击朝向、技能位移状态 |
+| Battle/Controller/Controller.cs | MonoBehaviour，Animator/CharacterController、Dir、Blend/Action、两种攻击朝向、技能位移状态；MoveCharacter 统一合并水平位移和重力，禁用胶囊导航时跳过并清零垂直速度 |
 | Battle/Controller/PlayerController.cs | 相对相机移动、SmoothDampAngle 平滑转身（默认 0.12 秒缓动参数）、Blend 平滑、预绑定特效字典、技能位移；移动方向与视觉朝向分离，不再写入主相机位置 |
-| Battle/Controller/MonsterController.cs | 世界方向朝向、普通移动和向下贴地；当前未消费基类 skillMove 状态 |
+| Battle/Controller/MonsterController.cs | 世界方向朝向、普通移动；与玩家共用每帧重力/碰撞贴地，待机与攻击也执行；当前未消费基类 skillMove 状态 |
 
 逻辑实体通过 SetCtrl 绑定模型组件。怪物不会在服务器运行 AI，玩家也没有远程实体复制。
+
+2026-12-06 修复 `DemoScene_01` 的 `Scene/Ground/Terrain` 错设为 Player（9）层的问题，改为 Floor（8）。SkillMgr 的技能临时忽略 9/10 层碰撞会导致原地面与怪物失去碰撞；Play 模式中复现敌人两秒下降约 6 米。玩家和敌人原本仅普通移动执行固定向下位移，现待机、攻击和玩家技能位移均通过基类重力与单次 CharacterController.Move 处理。角色 Animator 原已关闭 Root Motion，此次未修改动画导入设置。
+
+贴地修复验证：Unity 编译与控制台错误数为 0；在实际副本地面实例化三种角色，以真实 Update/Animator 连续运行待机、移动、攻击及玩家技能位移，并在技能阶段关闭 9/10 层碰撞。共采样 2589 次，角色根节点到地面最小间距约 0.039 米，结束时三个胶囊均 grounded；未执行真实账号联网战斗或全地图动画脚底逐帧验收。测试对象仅在 Play 内生成，结束后退出并恢复原编辑场景 `SceneMainCity 1`。
+
+2026-12-06 出生位置同步修复：项目 Physics.autoSyncTransforms=false。实例化后直接给 Transform 设置配置出生点，首次 CharacterController.Move 可能仍使用原生胶囊在预制体零点的旧位置，覆盖已设置的 Transform；每帧贴地移动使该问题在待机首帧也会暴露。Controller.Init 在调用方设置完出生位置、旋转和缩放后执行一次 Physics.SyncTransforms，使玩家与怪物的首次移动使用已配置的位置，不改变地图出生点，也不启用全局自动同步。
+
+出生位置回归：实际执行 BattleSys.StartBattle(10001) 加载 DemoScene_01，确认配置出生点为 (-2.60,13.20,-9.97)。修复前，在赋值、Init 和 Animator.Update 后均保持配置位置，首次胶囊 Move(Vector3.zero) 却重置为 (0,0,0)。修复后不额外手动同步，首次 Move 仍为配置位置；连续真实帧运行后水平误差为 0，角色 grounded，Y 约 13.76（胶囊与地面接触后的调整）。控制台错误数为 0，未修改出生配置，未保存内存测试玩家数据；退出 Play 后恢复 GameRoot 编辑场景。
 
 ### 4.6 状态机
 

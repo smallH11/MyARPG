@@ -23,6 +23,7 @@ public class ItemEntityHP : MonoBehaviour
 
     private Transform Trans_HpRoot;
     private RectTransform Rect_hp;
+    private CanvasGroup hpCanvasGroup;
 
     private float scaleRate = 1.0F * Constants.ScreenStandardHeight / Screen.height;
 
@@ -30,6 +31,14 @@ public class ItemEntityHP : MonoBehaviour
     {
         Trans_HpRoot = trans;
         Rect_hp = transform.GetComponent<RectTransform>();
+        hpCanvasGroup = GetComponent<CanvasGroup>();
+        if (hpCanvasGroup == null)
+        {
+            hpCanvasGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+        hpCanvasGroup.alpha = 0;
+        hpCanvasGroup.blocksRaycasts = false;
+        hpCanvasGroup.interactable = false;
         maxHp = hp;
         Img_GrayHpPrg.fillAmount = 1;
         Img_RedHpPrg.fillAmount = 1;
@@ -37,11 +46,33 @@ public class ItemEntityHP : MonoBehaviour
 
     private void Update()
     {
-        Vector3 screenPos = Camera.main.WorldToScreenPoint(Trans_HpRoot.position);
-        Rect_hp.anchoredPosition = screenPos * scaleRate;
-
         UpdateHpPrg();
         Img_GrayHpPrg.fillAmount = curHpValue;
+    }
+
+    private void LateUpdate()
+    {
+        if (hpCanvasGroup == null)
+        {
+            return;
+        }
+
+        Camera worldCamera = Camera.main;
+        if (Trans_HpRoot == null || worldCamera == null)
+        {
+            hpCanvasGroup.alpha = 0;
+            return;
+        }
+
+        Vector3 screenPos = worldCamera.WorldToScreenPoint(Trans_HpRoot.position);
+        // 相机后方的点也会投影到屏幕，必须先检查深度。
+        bool isVisible = screenPos.z >= worldCamera.nearClipPlane;
+        hpCanvasGroup.alpha = isVisible ? 1 : 0;
+        if (isVisible)
+        {
+            Rect_hp.anchoredPosition = screenPos * scaleRate;
+        }
+        // 只隐藏绘制，保留更新，以便目标回到视角前方时恢复显示。
     }
     private void UpdateHpPrg()
     {
