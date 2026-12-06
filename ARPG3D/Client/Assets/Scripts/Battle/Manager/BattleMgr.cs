@@ -222,7 +222,7 @@ public class BattleMgr : MonoBehaviour
                 GameObject monster = resSvc.LoadPrefab(monsterData.mCfg.resPath, true);
                 monster.transform.localPosition = monsterData.mBornPos;
                 monster.transform.localEulerAngles = monsterData.mBornRote;
-                monster.transform.localScale = Vector3.one;
+                //monster.transform.localScale = Vector3.one;
                 monster.name = "m" + monsterData.mWave + "_" + monsterData.mIndex;
 
                 EntityMonster entityMonster = new EntityMonster

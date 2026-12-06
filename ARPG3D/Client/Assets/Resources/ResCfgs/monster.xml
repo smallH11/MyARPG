@@ -20,7 +20,7 @@
     <mName>地狱魔卫</mName>
     <mType>2</mType>
     <isStop>0</isStop>
-    <resPath>PrefabNPC/MonsterBoss_1</resPath>
+    <resPath>PrefabNPC/Boss1_Orc_Hummer</resPath>
     <skillID>301</skillID>
     <atkDis>4.5</atkDis>
     <hp>8000</hp>
