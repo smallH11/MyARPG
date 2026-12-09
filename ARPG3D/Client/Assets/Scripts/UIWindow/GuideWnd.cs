@@ -44,28 +44,28 @@ public class GuideWnd : WindowRoot
             {
                 case 0:
                     SetSprite(Img_Icon, PathDefine.WiseManIcon);
-                    SetText(Text_Name, "智者");
+                    SetText(Text_Name, "露西亚");
                     break;
                 case 1:
                     SetSprite(Img_Icon, PathDefine.GeneralIcon);
-                    SetText(Text_Name, "将军");
+                    SetText(Text_Name, "神威");
                     break;
                 case 2:
                     SetSprite(Img_Icon, PathDefine.ArtisanIcon);
-                    SetText(Text_Name, "工匠");
+                    SetText(Text_Name, "艾拉");
                     break;
                 case 3:
                     SetSprite(Img_Icon, PathDefine.TraderIcon);
-                    SetText(Text_Name, "商人");
+                    SetText(Text_Name, "渡边");
                     break;
                 default:
                     SetSprite(Img_Icon, PathDefine.GuideIcon);
-                    SetText(Text_Name, "小芸");
+                    SetText(Text_Name, "青芸");
                     break;
             }
         }
 
-        Img_Icon.SetNativeSize();
+        //Img_Icon.SetNativeSize();
         SetText(Text_Content, talkArr[1].Replace("$name", playerData.name));
     }
     public void ClickNextBtn()

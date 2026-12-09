@@ -42,23 +42,23 @@ public class ChatWnd : WindowRoot
 
             SetText(Text_Content, chatMsg);
 
-            SetSprite(Img_BtnWorld, "ResImages/btntype1");
-            SetSprite(Img_BtnTeam, "ResImages/btntype2");
-            SetSprite(Img_BtnFriend, "ResImages/btntype2");
+            SetSprite(Img_BtnWorld, "ResNewImages/Main Buttons/Button 3 Clicked Color");
+            SetSprite(Img_BtnTeam, "ResNewImages/Main Buttons/Button 3 Normal");
+            SetSprite(Img_BtnFriend, "ResNewImages/Main Buttons/Button 3 Normal");
         }
         else if (chatType == 2)
         {
             SetText(Text_Content, "尚未加入公会");
-            SetSprite(Img_BtnWorld, "ResImages/btntype2");
-            SetSprite(Img_BtnTeam, "ResImages/btntype1");
-            SetSprite(Img_BtnFriend, "ResImages/btntype2");
+            SetSprite(Img_BtnWorld, "ResNewImages/Main Buttons/Button 3 Normal");
+            SetSprite(Img_BtnTeam, "ResNewImages/Main Buttons/Button 3 Clicked Color");
+            SetSprite(Img_BtnFriend, "ResNewImages/Main Buttons/Button 3 Normal");
         }
         else if (chatType == 3)
         {
             SetText(Text_Content, "暂无好友信息");
-            SetSprite(Img_BtnWorld, "ResImages/btntype2");
-            SetSprite(Img_BtnTeam, "ResImages/btntype2");
-            SetSprite(Img_BtnFriend, "ResImages/btntype1");
+            SetSprite(Img_BtnWorld, "ResNewImages/Main Buttons/Button 3 Normal");
+            SetSprite(Img_BtnTeam, "ResNewImages/Main Buttons/Button 3 Normal");
+            SetSprite(Img_BtnFriend, "ResNewImages/Main Buttons/Button 3 Clicked Color");
         }
     }
     public void OnClick_BtnWorld()

@@ -773,7 +773,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3924348642482478249}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4784431901058078068}
+        m_TargetAssemblyTypeName: FubenWnd, Assembly-CSharp
+        m_MethodName: OnClick_CurMap
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 10003
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1973297408236288906
 GameObject:
   m_ObjectHideFlags: 0
@@ -893,7 +905,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2112034263466203054}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4784431901058078068}
+        m_TargetAssemblyTypeName: FubenWnd, Assembly-CSharp
+        m_MethodName: OnClick_CurMap
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 10001
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2166387106329582063
 GameObject:
   m_ObjectHideFlags: 0
@@ -1016,7 +1040,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3542194039559085354}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4784431901058078068}
+        m_TargetAssemblyTypeName: FubenWnd, Assembly-CSharp
+        m_MethodName: OnClick_CurMap
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 10006
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2718214981128581020
 GameObject:
   m_ObjectHideFlags: 0
@@ -2244,7 +2280,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 530557944865589435}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4784431901058078068}
+        m_TargetAssemblyTypeName: FubenWnd, Assembly-CSharp
+        m_MethodName: OnClick_CurMap
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 10005
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &6911079896946178978
 GameObject:
   m_ObjectHideFlags: 0
@@ -2288,7 +2336,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.0049438477, y: 0}
+  m_AnchoredPosition: {x: -0.0048828125, y: 0}
   m_SizeDelta: {x: 14.4846, y: 13.0923}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7862819578360017493
@@ -2471,7 +2519,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5438673303883752010}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4784431901058078068}
+        m_TargetAssemblyTypeName: FubenWnd, Assembly-CSharp
+        m_MethodName: OnClick_CurMap
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 10004
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &7408244498833580715
 GameObject:
   m_ObjectHideFlags: 0
@@ -3314,4 +3374,16 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5856837914910994137}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4784431901058078068}
+        m_TargetAssemblyTypeName: FubenWnd, Assembly-CSharp
+        m_MethodName: OnClick_CurMap
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 10002
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2

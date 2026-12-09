@@ -33,9 +33,13 @@ public class InfoWnd : WindowRoot
     public RawImage RawImg_CharacterShow;
 
     public GameObject detailObj;
+    public GameObject baseObj;
+    public Text Text_DetailLevel;
+    public Text Text_DetailFightPower;
     protected override void InitWnd()
     {
         base.InitWnd();
+        ShowInfoTab(false);
         RefreshUI();
 
         RegTouchEvent();
@@ -49,7 +53,7 @@ public class InfoWnd : WindowRoot
         SetText(Text_Power, playerData.power + "/" + PECommon.GetPowerLimit(playerData.lv));
         Img_PowerSlider.fillAmount = playerData.power * 1.0f / PECommon.GetPowerLimit(playerData.lv);
 
-        SetText(Text_Work, "暗夜刺客");
+        //SetText(Text_Work, "暗夜刺客");
         SetText(Text_FightPower, PECommon.GetFightByProps(playerData));
         SetText(Text_HP, playerData.hp);
         SetText(Text_Hurt, playerData.ad + playerData.ap);
@@ -66,6 +70,8 @@ public class InfoWnd : WindowRoot
         SetText(Text_dodge, playerData.dodge + "%");
         SetText(Text_pierce, playerData.pierce + "%");
         SetText(Text_critical, playerData.critical + "%");
+        SetText(Text_DetailLevel, playerData.lv);
+        SetText(Text_DetailFightPower, PECommon.GetFightByProps(playerData));
     }
 
     public void OnClick_CloseBtn()
@@ -75,13 +81,22 @@ public class InfoWnd : WindowRoot
     }
     public void OnClick_DetailBtn()
     {
-        audioSvc.PlayUIMusic(Constants.UIClickBtn);
-        SetActive(detailObj, true);
+        if (audioSvc != null) audioSvc.PlayUIMusic(Constants.UIClickBtn);
+        ShowInfoTab(true);
+    }
+    public void OnClick_BaseBtn()
+    {
+        if (audioSvc != null) audioSvc.PlayUIMusic(Constants.UIClickBtn);
+        ShowInfoTab(false);
+    }
+    private void ShowInfoTab(bool showDetail)
+    {
+        SetActive(baseObj, !showDetail);
+        SetActive(detailObj, showDetail);
     }
     public void OnClick_CloseDetailBtn()
     {
-        audioSvc.PlayUIMusic(Constants.UIClickBtn);
-        SetActive(detailObj, false);
+        OnClick_BaseBtn();
     }
 
 

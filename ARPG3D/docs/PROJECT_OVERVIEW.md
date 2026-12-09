@@ -1,6 +1,6 @@
 # DarkGod 项目知识概览
 
-最后核对日期：2026-12-06（Asia/Shanghai；本次更新玩家输入、相机、角色贴地与怪物跟随血条可见性）。
+最后核对日期：2026-12-08（Asia/Shanghai；本次更新 BattleEnd_Wnd 结算界面；相机性能记录为 12 月 7 日，玩家控制记录为 12 月 6 日）。
 
 本文件用于给新会话提供项目背景，避免重复全量读取。来源是本地源码、Unity 场景与预制体的序列化信息、ProjectSettings、工程文件和九个 XML 配置。已梳理客户端 53 个业务脚本、服务端 18 个 C# 文件（含 AssemblyInfo）、共享协议 2 个源文件以及 SVN 编辑器工具。第三方 DLL 未反编译，模型、贴图、音视频未逐项视觉或听觉验证；未启动 Unity、服务端或数据库，未编译和执行测试。下文的行为描述是静态代码结论，不代表功能已端到端验收。
 
@@ -30,6 +30,10 @@ DarkGod 是含联网账号和养成存档的 3D ARPG：登录/自动注册 → �
 没有发现实时玩家位置/战斗同步、房间或服务器战斗模拟模块。联网主要覆盖账号、主城养成、聊天、任务、体力和副本准入/结算。
 
 ## 2. 目录与场景
+
+2026-12-07 通过 Unity MCP 修复 `Client/Assets/Scenes/SceneLogin1.unity` 的相机渲染路径：该场景原相机继承项目设置，实际为 Forward；`Grasslands Demo` 相机则显式使用 DeferredShading。同一 SceneLogin1 机位运行时切换为 DeferredShading 并关闭 MSAA，180 帧平均耗时由 70.17ms 降至 26.60ms，绘制调用快照由约 8,221 降至 1,547；证明相机渲染配置是主要性能差异来源。已将这两项相机设置保存到场景，未修改全局画质、场景物体和相机位置。重新加载后在编辑器前台、1920×1080、Ultra、VSync=1 下采样 600 帧，平均 20.97ms（47.7 FPS），中位数 20.74ms，P95 23.35ms，采样期间错误与警告均为 0。初始对比与前台复测的编辑器焦点状态不同，因此最终 47.7 FPS 不作为严格同条件提升倍数；独立构建及其他硬件尚未验证。Deferred 不使用 MSAA，细边缘抗锯齿和部分材质光照观感可能变化，已检查前后截图，主要场景内容完整。运行采样和截图位于本地 `Client/Library/PerformanceChecks/`（非版本控制资产）。
+
+同日复查“再次掉到 10 FPS”：场景相机仍为 Deferred，游戏绘制调用约 1,550，但编辑器 Scene 视图处于 2D 正交模式，其相机实际回退到 Forward，远裁剪约 1,126,158，机位约 (1000.62, 321.77, -1120.77)。Game 与该 Scene 视图同时显示时 180 帧平均 85.59ms；仅最大化 Game 后平均 10.65ms；恢复分屏又回到 85.59ms 左右；保持 Game 窗口原尺寸、仅用 Animator 标签遮住 Scene 后平均 11.98ms。由此确认该编辑器布局的额外 Scene 渲染是此次降速的关键因素，而非 Deferred 场景配置失效。驱动曾出现功耗/软件温控降频标记，但后续并不持续，不能据此认定为根因。排查时曾将本机 Game 窗口运行行为设置为 `PlayMaximized`，随后按用户要求恢复为 `PlayFocused`，由用户自行手动最大化；该项属于本地编辑器布局设置，不是游戏源码或全局画质改动。从 GameRoot 完整启动至 SceneLogin1，验证自动最大化生效，在 1920×1080、Ultra 下采样 600 帧平均 11.91ms（约 84 FPS），P95 13.39ms，无错误或警告；编辑器帧率不等同于独立构建帧率。若手动退出最大化并同时显示原来的大范围 2D Scene 视图，低帧率仍可复现。
 
 ```text
 Client/
@@ -133,12 +137,16 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 
 | 文件 | 主要职责 |
 | --- | --- |
-| System/LoginSys.cs | EnterLogin 加载场景/音乐；RspLogin 保存玩家，无名开 CreateWnd，有名入主城；RspName 设置名称并入城 |
+| System/LoginSys.cs | EnterLogin 加载场景/音乐；RspLogin 保存玩家，无名先将镜头平滑移动并旋转至 targetpos，再开 CreateWnd，有名入主城；RspName 设置名称并入城 |
 | System/MainCitySys.cs | 主城角色/相机、移动、NavMesh 引导、角色展示、所有主城窗口入口；缓存副本离开点并恢复位置/朝向，以及引导/强化/聊天/购买/任务/体力响应 |
 | System/FubenSys.cs | 打开副本窗口；RspFBFight 更新体力、关闭主城与选择窗、启动 BattleSys |
 | System/BattleSys.cs | 创建 GameRoot 子节点 BattleRoot 及 BattleMgr；记录开始时间；胜利提交结算，失败直接显示；销毁战斗和血条 |
 
+2026-12-07 登录角色选择镜头：新账号收到成功登录响应后隐藏 Login_Wnd / Create_Wnd，LoginSys 查找当前登录场景的 `targetpos`，使用不受 Time.timeScale 影响的协程，在默认 2 秒内以 SmoothStep 缓动插值主相机世界位置和旋转，最终精确对齐目标后显示 Create_Wnd。时长可在 GameRoot 的 LoginSys Inspector 中调整 `Create Camera Move Duration`；重复响应会取消旧过渡，重进登录/收到命名响应时同样取消，过渡中场景切换则退出。缺少相机或目标时记录警告并直接显示窗口，避免流程卡死。通过 Unity MCP 从 GameRoot 启动，在 Play 模式用内存新账号响应验证中间帧窗口隐藏、结束位置/旋转误差为 0；timeScale=0 且连续两次响应时约 2.06 秒完成，控制台无错误或警告。未进行真实账号密码及数据库端到端验证，未修改场景和窗口预制体绑定。
+
 主城手动输入会停止自动寻路；导航启用 NavMeshAgent 并禁用 CharacterController，到 NPC 0.5 距离内停下并打开对话。InfoWnd 的 RawImage 配合 CharShowCam 展示当前角色，水平拖动旋转角色。
+
+2026-12-08 InfoWnd 属性页：GameRoot 场景与 Info_Wnd 预制体均使用 MainInfo 下的 baseInfo / DetailInfo 两个同位置页签内容。打开窗口默认显示基础属性；Btn_Base / Btn_Detail 互斥切换两页。详细页沿用基础页的字段背景、字体与颜色，在相同 625 单位高区域排列十行（等级、战力、生命、物攻、法强、物防、魔抗、闪避、穿甲、暴击），每行 735×58、间隔 5，标签 / 数值字号为 32 / 30；等级和战力随 RefreshUI 更新。已通过 Unity MCP 检查场景及预制体字段绑定、调用两个按钮事件验证互斥切换，并检查 1920×1080 离屏渲染；未进行登录后的完整 Play 模式验证。
 
 2026-12-06 副本返回点：MainCitySys 随 GameRoot 常驻，使用有效标志、主城场景名和 Pose 在当前会话内缓存离开位置与朝向。BattleSys.StartBattle 在场景卸载前调用 SaveReturnPoint，停止旧导航并记录当前主城角色；仅打开或取消副本选择窗不会记录。BattleEndWnd 的退出和结算确认均调用 EnterMainCity(restoreReturnPoint:true)，在新角色 Init（含物理位置同步）及相机绑定之前应用返回点，成功恢复后消费缓存。默认 EnterMainCity() 用于登录/创建角色，清空旧缓存并使用配置出生点；没有有效返回点或场景不匹配时同样回退到配置。缓存不修改地图配置，不写入 PlayerPrefs、协议或数据库，也不承诺跨进程恢复。
 
@@ -158,13 +166,23 @@ ResSvc 缓存的是预制体资源，LoadPrefab 仍然每次 Instantiate；没�
 | TaskWnd.cs | 解析任务串、未领取排前、实例化 TaskItem、提交领奖 |
 | FubenWnd.cs | 根据 fuben%10000 显示关卡和当前标记，检查体力后发 ReqFBFight |
 | PlayerCtrlWnd.cs | 普攻和三技能释放入口、CD、经验、自己/Boss 血条；左键普攻、数字 1/2/3 技能由统一输入层触发；图标仅显示键位与冷却；头像或 Esc 打开暂停 |
-| BattleEndWnd.cs | Pause/Win/Lose 显示，分时奖励动画和音效，退出/确认回主城 |
+| BattleEndWnd.cs | Pause/Win/Lose 显示；米白青绿结算面板、独立金币/经验/水晶卡、非缩放时间淡入；返回主城、继续挑战（打开副本选择）、暂停时继续战斗 |
 | DynamicWnd.cs | 线程加锁的提示队列、提示动画、怪物 HP Item 字典、伤害/暴击/闪避 |
 | ItemEntityHP.cs | Canvas.willRenderCanvases 中世界坐标投影跟随，使用本帧相机最终姿态；目标未激活或投影深度小于相机近裁剪面时用 CanvasGroup 隐藏，回到前方自动恢复；红色即时与灰色缓动血条，伤害/暴击/闪避动画 |
 
+2026-12-08 通过 Unity MCP 将新结算界面保存到 `Resources/PrefabUI/BattleEnd_Wnd.prefab` 和当前 `GameRoot` 场景。新增透明剑与月桂胜利徽记 `Resources/ResNewImages/BattleEnd/VictoryEmblem.png`，奖励图沿用项目现有素材；移除界面中的固定 S 评级与旧横幅，停止使用会覆写位置的旧 BattleEnd 动画。已验证 Unity 编译、三种状态的显隐、按钮持久绑定和 BattleSys 窗口引用，并渲染检查 1920×1080、1024×768、2560×1080 布局。预览使用示例关卡数据；未进行联网通关与服务端奖励到账的端到端验证。
+
 窗口多数引用已绑定在 GameRoot 场景中；Resources/PrefabUI 也保存对应预制体。不是每次打开窗口都动态加载。任务项和怪物血条则通过 ResSvc 动态实例化。
 
+2026-12-08 修复任务奖励列表动态排列：TaskItem 预制体根 RectTransform 恢复为 1349×178，LayoutElement 最小/首选高度为 178；GameRoot 场景和 Task_Wnd 预制体中的 Content 由 VerticalLayoutGroup 控制子项宽高，关闭高度强制扩展，间距为 8，ContentSizeFitter 按首选高度增长。TaskWnd 创建条目使用 SetParent(Trans_Content, false)，刷新时先停用旧条目再延迟销毁，并在生成结束后立即重建布局。Unity 编译及错误日志检查通过；编辑器内从实际预制体生成 2 条和 8 条任务，Content 高度分别为 364 和 1480，各行高度 178、步长 186，停用旧条目不占位；已检查多条任务的离屏渲染，未进行登录联网后的完整 Play 模式验证。
+
+2026-12-08 战斗界面 `PlayerCtrl_Wnd/RightBottom` 改为右下角横排：普攻 104×104，技能 1/2/3 各 88×88，下方常驻 LMB、1、2、3 标签；容器锚定右下角，位置 (-64, 90)，尺寸 438×124。GameRoot 场景及 PlayerCtrl_Wnd 预制体同步使用 GirlBattleSkills 下的四张 `_v2` 图标；旧技能插图节点保留禁用。三个技能的暗色径向冷却遮罩随按钮尺寸拉伸，居中冷却文字放在遮罩节点下，随现有冷却逻辑一起显隐，原脚本字段引用保留。通过 Unity MCP 核对布局、键位及冷却绑定，并检查隔离渲染；未运行完整副本流程。
+
+2026-12-08 主城经验条改为 `Exp/Img_ExpBG` 基础背景 Image 和其下 `Img_ExpFill` 单条水平填充 Image，`MainCityWnd.Img_ExpSlider` 按当前经验/升级所需经验更新，比例限制在 0～1。GameRoot 场景与 MainCity_Wnd 预制体均已同步绑定；旧 ItemList 的十段节点保留并禁用，旧字段及分段刷新代码保留为注释，可直接替换两张 Image 的素材。Unity 编译及经验条绑定检查通过；隔离预览对象调用 RefreshUI 验证负值、0%、37.5%、接近满条、100%及超额经验的填充与文字。测试中为预制体原有缺失的 Text_AutoGuide 引用提供临时占位，未写回资产；未做真实账号升级流程验证。
+
 2026-12-06 修复相机后方敌人的跟随血条仍显示及副本首帧闪现：ItemEntityHP 检查 WorldToScreenPoint 的深度，隐藏时仍保留组件更新和血量缓动；目标未激活、已销毁或主相机缺失时隐藏。投影从 LateUpdate 移至 Canvas.willRenderCanvases，避免与 CinemachineBrain 的 LateUpdate 顺序竞争；OnEnable 订阅、OnDisable 退订并隐藏，重新启用后在绘制前恢复。Unity 编译通过，控制台无错误；实际 Play 模式通过内存玩家数据进入 DemoScene_01，从首个含血条的渲染帧起连续检查 90 帧，194 次采样中含相机后方 90 次、目标未激活 122 次，可见性错误为 0。另外实际预制体通过绘制前相机转向 180° 后隐藏、转回恢复、隐藏期间血量更新、目标未激活隐藏和禁用后重新启用的回归检查。测试退出 Play 后恢复 GameRoot 编辑场景；未验证真实账号联网流程。
+
+2026-12-08 随后将用户在 GameRoot 场景中调整后的 `MainCity_Wnd/Exp` 样式同步到场景及预制体的 `PlayerCtrl_Wnd/Exp`，包括背景/填充素材、颜色、锚点、尺寸和偏移。PlayerCtrlWnd 改用 `Img_ExpSlider` 更新单条经验进度，重新绑定经验文字；旧十段刷新代码注释保留，旧节点禁用保留。Unity 编译与可见布局、素材、引用检查通过，隔离预览对象调用 RefreshUI 验证负值、0%、37.5%、100%和超额经验；未运行完整副本流程。
 
 ### 4.4 战斗管理器
 
@@ -269,7 +287,7 @@ PlayerData：身份 id/name；成长 lv/exp；资源 power/coin/diamond/crystal�
 1. 登录：LoginWnd → ReqLogin → 服务端 LoginSys → CacheSvc/DBMgr；不存在即创建账号，存在则比较密码；补离线体力并登记在线 → RspLogin → GameRoot；无名字则 CreateWnd → ReqName → 主城。
 2. 引导：MainCityWnd 读 player.guideid 配置 → MainCitySys.RunAutoGuide → NPC 寻路/直接对话 → GuideWnd 完成 → ReqGuide → 服务端校验当前 ID/发奖/存档 → 客户端按 actID 打开功能并刷新数据。
 3. 强化：StrongWnd 选 pos/检查下一星成本 → ReqStrong → 服务端重复检查并改变资源和属性 → RspStrong → 更新 PlayerData、战力提示和界面。
-4. 购买：BuyWnd type/cost → BuySys → 扣钻/加资源/推进任务/存档 → RspBuy 及可选任务进度 → MainCitySys 更新界面。
+4. 购买：BuyWnd type/cost → BuySys → 扣钻/加资源/推进任务/存档 → RspBuy 及可选任务进度 → MainCitySys 更新界面。2026-12-08 修复 ShopWnd / MakeWnd 的余额显示：Text_CurCrystal 读取实际购买货币 diamond；RspBuy 仅刷新已打开的 ShopWnd / MakeWnd，避免未初始化窗口的 playerData 空引用。关闭窗口下次打开时由 InitWnd 刷新余额。
 5. 任务：行为系统调用 CalcTaskPrgs 或 GetTaskPrgs → 更新 taskArr → 客户端 TaskWnd；领奖再 ReqTakeTaskReward → 校验未领取且完成 → 奖励/标记/存档 → 响应更新。
 6. 副本：FubenWnd → ReqFBFight → 服务端校验并扣体力/存档 → RspFBFight → BattleSys.StartBattle → BattleMgr 加载地图/实体 → 三波清怪 → 客户端 EndBattle → ReqFBFightEnd → 服务端奖励/解锁/存档 → 展示胜利。失败在客户端直接展示，不发送正常失败结算请求。
 7. 下线：ServerSession.OnDisConnected → LoginSys.ClearOfflineData → 保存 time 与 PlayerData → CacheSvc 移除在线映射。
@@ -345,7 +363,7 @@ DBMgr 使用 account 表，代码读取/写入字段：id、acct、pass、name�
 | K04 | 服务端直接使用 reqBuy.cost 扣钻，只比较余额；无固定定价、正数与合法 type 检查，负数可增加钻石，非法类型也可扣费 | Server/Server/02System/05BuySys/BuySys.cs |
 | K05 | 副本胜利只检查 win、costtime>0、resthp>0；没有当前入场记录/一次性结算凭证，也未验证实际战斗；可重复或伪造领奖 | Server/Server/02System/08FubenSys/FubenSys.cs |
 | K06 | 暂停窗口现已屏蔽玩家输入并停止普通移动；原技能任务、技能位移和结算计时仍非统一时间冻结 | PlayerInputController.cs、EntityMonster.cs、BattleMgr.cs、TimerSvc.cs |
-| K07 | DestroyBattle 未统一清理所有全局计时回调；受击/出生/特效/结算动画回调可能晚于实体或窗口生命周期 | BattleSys.cs、FSM、PlayerController.cs、BattleEndWnd.cs |
+| K07 | DestroyBattle 未统一清理所有全局计时回调；受击/出生/特效回调可能晚于实体或窗口生命周期。2026-12-08 BattleEndWnd 已移除嵌套计时回调，改用关闭时停止的淡入协程；其他链路未修改 | BattleSys.cs、FSM、PlayerController.cs |
 | K08 | 多处服务端请求直接用未验证的下标/ID/会话数据，例如 strongArr[pos]、nextCfg、taskData、mapCfg；异常消息可能触发空引用或越界 | Server/Server/02System/、NetSvc.HandleOutMsg |
 | K09 | 在线数据先变更再写库，失败无统一回滚；部分任务进度推送先于存档 | CacheSvc、业务系统、DBMgr |
 | K10 | 断线回调可直接改在线字典并用 DB；主循环/体力遍历也使用同一字典和 MySQL 连接，存在并发风险 | ServerSession.OnDisConnected、CacheSvc、PowerSys、DBMgr |

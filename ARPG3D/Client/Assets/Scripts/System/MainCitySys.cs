@@ -17,6 +17,8 @@ public class MainCitySys : SystemRoot
     public ChatWnd chatWnd;
     public BuyWnd buyWnd;
     public TaskWnd taskWnd;
+    public ShopWnd shopWnd;
+    public MakeWnd makeWnd;
 
     private PlayerController playerController;
     private CharacterController characterController;
@@ -258,6 +260,16 @@ public class MainCitySys : SystemRoot
         StopNavTask();
         chatWnd.SetWndState(true);
     }
+    public void OpenShopWnd()
+    {
+        StopNavTask();
+        shopWnd.SetWndState(true);
+    }
+    public void OpenMakeWnd()
+    {
+        StopNavTask();
+        makeWnd.SetWndState(true);
+    }
     public void OpenBuyWnd(int type)
     {
         StopNavTask();
@@ -280,6 +292,7 @@ public class MainCitySys : SystemRoot
     {
         return curAutoGuideCfg;
     }
+
 
     public void RspGuide(GameMsg gameMsg)
     {
@@ -337,6 +350,14 @@ public class MainCitySys : SystemRoot
         GameRoot.AddTips("购买成功");
 
         mainCityWnd.RefreshUI();
+        if (shopWnd.GetWndState())
+        {
+            shopWnd.RefreshUI();
+        }
+        if (makeWnd.GetWndState())
+        {
+            makeWnd.RefreshUI();
+        }
         buyWnd.SetWndState(false);
 
         if (gameMsg.pushTaskPrgs != null)

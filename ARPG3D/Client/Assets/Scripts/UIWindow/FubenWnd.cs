@@ -7,7 +7,6 @@ using UnityEngine.UI;
 public class FubenWnd : WindowRoot
 {
     public Button[] Btn_MapGroup;
-    public Transform Trans_CurMapTip;
 
     private PlayerData playerData = null;
     protected override void InitWnd()
@@ -25,11 +24,13 @@ public class FubenWnd : WindowRoot
             if (i < fubenID % 10000)
             {
                 SetActive(Btn_MapGroup[i].gameObject, true);
+                /*
                 if(i == fubenID % 10000 - 1)
                 {
                     Trans_CurMapTip.SetParent(Btn_MapGroup[i].transform);
                     Trans_CurMapTip.localPosition = new Vector3(40, 130, 0);
                 }
+                */
             }
             else
             {

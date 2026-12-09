@@ -11,7 +11,9 @@ public class PlayerCtrlWnd : WindowRoot
     public Text text_Name;
     public Text text_Exp;
 
-    public Transform Trans_Exp;
+    // 旧十段经验条引用，保留供回溯。
+    // public Transform Trans_Exp;
+    public Image Img_ExpSlider;
 
     public Image Img_CDSkill1;
     public Text Text_CDSkill1;
@@ -105,6 +107,12 @@ public class PlayerCtrlWnd : WindowRoot
         SetText(text_Level, playerData.lv);
         SetText(text_Name, playerData.name);
 
+        int expUpVal = PECommon.GetExpUpValByLv(playerData.lv);
+        float expProgress = expUpVal > 0 ? Mathf.Clamp01(playerData.exp * 1.0f / expUpVal) : 0f;
+        Img_ExpSlider.fillAmount = expProgress;
+        SetText(text_Exp, (int)(expProgress * 100) + "%");
+
+        /* 旧十段经验条逻辑，保留供回溯。
         int expPrgVal = (int)(playerData.exp * 1.0f / PECommon.GetExpUpValByLv(playerData.lv) * 100);
         SetText(text_Exp, expPrgVal + "%");
         int index = expPrgVal / 10;
@@ -133,7 +141,7 @@ public class PlayerCtrlWnd : WindowRoot
                 img.fillAmount = 0;
             }
         }
-
+        */
     }
 
     private void Update()

@@ -78,8 +78,8 @@ public class Constants
     public const int MainCityMapID = 10000;
 
     //音效名称
-    public const string BGLogin = "bgLogin";
-    public const string BGMainCity = "bgMainCity";
+    public const string BGLogin = "loginScene";
+    public const string BGMainCity = "mainCity";
     public const string BGHuangYe = "bgHuangYe";
     public const string AssassinHit = "assassin_Hit";
 

@@ -60,19 +60,10 @@ public class StrongWnd : WindowRoot
         curIndex = index;
         for (int i = 0; i < Img_Leftbtns.Length; i++)
         {
-            Transform curTrans = Img_Leftbtns[i].transform;
-            if (i == curIndex)
-            {
-                SetSprite(Img_Leftbtns[i], PathDefine.ItemArrorBG);
-                curTrans.localPosition = new Vector3(10, curTrans.localPosition.y, 0);
-                curTrans.GetComponent<RectTransform>().sizeDelta = new Vector2(319, 128);
-            }
-            else
-            {
-                SetSprite(Img_Leftbtns[i], PathDefine.ItemPlatBG);
-                curTrans.localPosition = new Vector3(3, curTrans.localPosition.y, 0);
-                curTrans.GetComponent<RectTransform>().sizeDelta = new Vector2(285, 106);
-            }
+            // Keep the prefab's two-row layout when changing the selected equipment.
+            Img_Leftbtns[i].color = i == curIndex
+                ? Color.white
+                : new Color(0.72f, 0.72f, 0.72f, 1f);
         }
         RefreshItem();
     }

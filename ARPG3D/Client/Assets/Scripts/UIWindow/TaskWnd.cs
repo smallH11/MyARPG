@@ -46,14 +46,16 @@ public class TaskWnd : WindowRoot
 
         for (int i = 0; i < Trans_Content.childCount; i++)
         {
-            Destroy(Trans_Content.GetChild(i).gameObject);
+            GameObject oldItem = Trans_Content.GetChild(i).gameObject;
+            // Destroy is deferred until the end of the frame; exclude old rows from layout now.
+            oldItem.SetActive(false);
+            Destroy(oldItem);
         }
 
         for (int i = 0; i < List_TaskRewardData.Count; i++)
         {
             GameObject obj = resSvc.LoadPrefab(PathDefine.TaskItemPrefab, true);
-            obj.transform.SetParent(Trans_Content);
-            obj.transform.localPosition = Vector3.zero;
+            obj.transform.SetParent(Trans_Content, false);
             obj.transform.localScale = Vector3.one;
             obj.name = "taskItem_" + i;
 
@@ -93,6 +95,8 @@ public class TaskWnd : WindowRoot
                 }
             }
         }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Trans_Content);
     }
     public void OnClick_Take(string name)
     {

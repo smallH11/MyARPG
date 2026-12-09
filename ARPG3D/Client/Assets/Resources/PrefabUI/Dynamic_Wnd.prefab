@@ -221,7 +221,7 @@ Animation:
   m_Animations:
   - {fileID: 7400000, guid: bf0c7be793138f4409c27e12ff21f813, type: 2}
   m_WrapMode: 0
-  m_PlayAutomatically: 1
+  m_PlayAutomatically: 0
   m_AnimatePhysics: 0
   m_CullingType: 0
 --- !u!1 &7097223468039227723

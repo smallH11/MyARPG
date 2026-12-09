@@ -16,12 +16,11 @@ public class MainCityWnd : WindowRoot
 
     public Image Img_PowerSlider;
 
-    public Button Btn_AutoGuide;
+    public Text Text_AutoGuide;
 
-    public Transform Trans_Exp;
-
-    public Animation Anim_BtnMenu;
-    private bool MenuState = true;
+    // 旧十段经验条引用，保留供回溯。
+    // public Transform Trans_Exp;
+    public Image Img_ExpSlider;
 
     private AutoGuideCfg curAutoGuideCfg;
     protected override void InitWnd()
@@ -33,7 +32,8 @@ public class MainCityWnd : WindowRoot
     }
 
     //初始化UI
-    public void RefreshUI()
+    public void 
+        RefreshUI()
     {
         PlayerData playerData = GameRoot.Instance.PlayerData;
         SetText(text_FightPower, PECommon.GetFightByProps(playerData));
@@ -42,6 +42,12 @@ public class MainCityWnd : WindowRoot
         SetText(text_Level, playerData.lv);
         SetText(text_Name, playerData.name);
 
+        int expUpVal = PECommon.GetExpUpValByLv(playerData.lv);
+        float expProgress = expUpVal > 0 ? Mathf.Clamp01(playerData.exp * 1.0f / expUpVal) : 0f;
+        Img_ExpSlider.fillAmount = expProgress;
+        SetText(text_Exp, (int)(expProgress * 100) + "%");
+
+        /* 旧十段经验条逻辑，保留供回溯。
         int expPrgVal = (int)(playerData.exp * 1.0f / PECommon.GetExpUpValByLv(playerData.lv) * 100);
         SetText(text_Exp, expPrgVal + "%");
         int index = expPrgVal / 10;
@@ -72,6 +78,8 @@ public class MainCityWnd : WindowRoot
         }
 
 
+        */
+
         curAutoGuideCfg = resSvc.GetAutoGuideCfg(playerData.guideid);
         if (curAutoGuideCfg != null)
         {
@@ -84,43 +92,25 @@ public class MainCityWnd : WindowRoot
     }
     public void SetGuideTaskHead(int npcId)
     {
-        string path = "";
-        Image image = Btn_AutoGuide.GetComponent<Image>();
+       Text autoGuideText = Text_AutoGuide.GetComponent<Text>();
         switch (npcId)
         {
             case Constants.NPCWiseMan:
-                path = PathDefine.WiseManHead;
+                autoGuideText.text = "找到露西亚，与她交谈，了解她近日的烦恼。";
                 break;
             case Constants.NPCGeneral:
-                path = PathDefine.GeneralHead;
+                autoGuideText.text = "前往神威所在之处，与他聊聊，听听他有什么新发现。";
                 break;
             case Constants.NPCArtisan:
-                path = PathDefine.ArtisanHead;
+                autoGuideText.text = "拜访艾拉，与她交谈，了解她正在筹备的计划。";
                 break;
             case Constants.NPCTrader:
-                path = PathDefine.TraderHead;
+                autoGuideText.text = "找到渡边，与他交谈，打听附近发生的异闻。";
                 break;
             default:
-                path = PathDefine.TaskHead;
+                autoGuideText.text = "青芸";
                 break;
         }
-        SetSprite(image, path);
-    }
-
-    public void OnClick_MenuBtn()
-    {
-        audioSvc.PlayUIMusic(Constants.UIExtenBtn);
-        MenuState = !MenuState;
-        AnimationClip clip = null;
-        if (MenuState)
-        {
-            clip = Anim_BtnMenu.GetClip("Btn_OpenMenu");
-        }
-        else
-        {
-            clip = Anim_BtnMenu.GetClip("Btn_CloseMenu");
-        }
-        Anim_BtnMenu.Play(clip.name);
     }
 
     public void OnClick_HeadBtn()
@@ -151,15 +141,15 @@ public class MainCityWnd : WindowRoot
         audioSvc.PlayUIMusic(Constants.UIOpenPage);
         MainCitySys.Instance.OpenChatWnd();
     }
-    public void OnClick_BuyPowerBtn()
+    public void OnClick_ShopBtn()
     {
         audioSvc.PlayUIMusic(Constants.UIOpenPage);
-        MainCitySys.Instance.OpenBuyWnd(1);
+        MainCitySys.Instance.OpenShopWnd();
     }
     public void OnClick_MakeCoinBtn()
     {
         audioSvc.PlayUIMusic(Constants.UIOpenPage);
-        MainCitySys.Instance.OpenBuyWnd(2);
+        MainCitySys.Instance.OpenMakeWnd();
     }
     public void OnClick_TaskBtn()
     {

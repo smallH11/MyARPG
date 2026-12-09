@@ -13,14 +13,14 @@ EditorBuildSettings:
     guid: 9fc0d4010bbf28b4594072e72b8655ab
   - enabled: 1
     path: Assets/Scenes/SceneMainCity.unity
-    guid: daa32a8523ae85649af76b4b75010941
-  - enabled: 1
-    path: Assets/Scenes/SceneOrge.unity
-    guid: c8bb91ef55b8dcd48876aab7d669d3aa
-  - enabled: 1
-    path: Assets/Scenes/SceneMainCity 1.unity
     guid: d21d9c8aea883c74989d9968f482163b
   - enabled: 1
-    path: Assets/StylizedNatureBundle/Demo/Scenes/DemoScene_01.unity
+    path: Assets/StylizedNatureBundle/Demo/Scenes/Fuben1.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/StylizedNatureBundle/Demo/Scenes/Fuben2.unity
+    guid: 9fd985845e5ddee419cbb425fc14c56f
+  - enabled: 1
+    path: Assets/Scenes/SceneLogin.unity
+    guid: ebc70cadbd2e16647adb060d2762a980
   m_configObjects: {}
